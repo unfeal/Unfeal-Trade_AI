@@ -10,6 +10,10 @@ Die signierte APK steht im aktuellen GitHub-Release. Die Paper-Demo startet dire
 
 ZIP entpacken und im Ordner mit Node.js 22+ `node lab-server.mjs` ausführen. Die App läuft dann unter http://127.0.0.1:8787. Setup für den Spot-Bot steht in SPOT-START.txt. Paper ist der Standardmodus. Mainnet wurde nicht live getestet.
 
+## Agenten-Labor
+
+Für Hyperliquid-Simulation, Strategie-Audit, Risiko, Tagesberichte und X-Beobachtung siehe [Agenten-Labor starten](AGENTEN-START.md).
+
 ## Updates
 
 Die App prüft beim Öffnen und bei aktiver Ansicht regelmäßig den neuesten stabilen GitHub-Release. Unter **Nach Updates suchen** lässt sich die Prüfung auch manuell anstoßen. Bei einer höheren Version öffnet die App ein Popup mit dem Release-Link und einem ZIP-Download, sofern die Datei zum Release gehört. Installation erfolgt durch Austausch der App-Dateien bei beendetem Server. Lokale Konfiguration, Bot-Wallet und Zustandsdateien bleiben erhalten.

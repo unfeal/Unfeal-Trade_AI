@@ -27,6 +27,7 @@
 <form id="settings">
 <label>Perpetual-Markt<select id="coin"><option>BTC</option><option>ETH</option><option>SOL</option></select></label>
 <label>Einsatz je Position (%)<input id="exposure" type="number" min="1" max="100" value="20" required></label>
+<label>Hebel im Modell<input id="leverage" type="number" min="1" max="5" step="0.5" value="1" required></label>
 <label>Gebühr je Seite (bps)<input id="fee" type="number" min="0" max="100" value="5" required></label>
 <label>Slippage je Seite (bps)<input id="slippage" type="number" min="0" max="500" value="10" required></label>
 <label>Funding-Szenario je Stunde (bps)<input id="funding" type="number" min="-10" max="10" step="0.1" value="0" required></label>
@@ -35,16 +36,18 @@
 <button id="news" type="button">X-Signale laden</button>
 </form>
 <p id="status" role="status"></p>
-<section><h2>Social- und News-Agent</h2><p id="social-status">X-Suche über den lokalen Server mit konfiguriertem API-Zugang.</p><ul id="social"></ul></section>
-<section><h2>Markt- und Berichtsagent</h2><p id="report">Lade Marktdaten für den letzten abgeschlossenen UTC-Tagesbericht.</p><small>Bericht auf Abruf. Arbeitsweise: Hyperliquid-Kerzen und regelbasierte Signale.</small></section>
+<section><h2>X-Beobachtungsagent</h2><p id="social-status">X-Suche über den lokalen Server mit konfiguriertem API-Zugang.</p><ul id="social"></ul></section>
+<section><h2>News-Signal-Agent</h2><p id="news-summary">Warte auf X-Posts und abgeschlossene Marktkerzen.</p><ul id="news-impact"></ul><small>Vergleicht Zeitpunkte. Eine Kursbewegung lässt sich dadurch keinem Post als Ursache zuordnen.</small></section>
+<section><h2>Markt- und Simulationsagent</h2><p id="simulation">Warte auf abgeschlossene Hyperliquid-Stundenkerzen.</p><small>Long/Flat-Simulation auf Perpetual-Marktdaten.</small></section>
+<section><h2>Markt- und Berichtsagent</h2><p id="report">Warte auf den letzten abgeschlossenen UTC-Tagesbericht.</p><ul id="daily-studies"></ul><small>Der Node.js-Server speichert Tagesberichte auch bei geschlossenem Browser.</small></section>
 <section><h2>Strategie-Agent</h2>
-<div class="table"><table><thead><tr><th>Regeln</th><th>Training</th><th>Test</th><th>Drawdown Test</th><th>Trades Test</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="table"><table><thead><tr><th>Regeln</th><th>Training</th><th>Validierung</th><th>Schluss-Test</th><th>Drawdown Test</th><th>Trades Test</th></tr></thead><tbody id="results"></tbody></table></div>
 <label>Kurven im Testzeitraum<select id="variant" disabled></select></label>
 <p><small>Equity in USD</small></p><canvas id="equity" width="640" height="135" role="img" aria-label="Equity"></canvas>
 <p><small>Drawdown in Prozent</small></p><canvas id="drawdown" width="640" height="135" role="img" aria-label="Drawdown"></canvas>
 </section>
 <section><h2>Audit-Agent</h2><ul id="audit"></ul></section>
-<section><h2>Risiko-Agent</h2><p id="risk"></p><small>Long-only bis 1×. Funding ist ein konstantes Szenario. Liquidation und Orderbuch-Fills sind nicht modelliert.</small></section>
+<section><h2>Risiko-Agent</h2><p id="risk"></p><ul id="risk-alerts"></ul><small>Funding ist ein einstellbares Szenario. Liquidation, Maintenance Margin und Orderbuch-Fills fehlen im Modell. Die Prüfung stellt keine Live-Freigabe dar.</small></section>
 <section><h2>SOL-Swap prüfen</h2><p id="review-signal"></p><ul id="review-reasons"></ul>
 <button id="review-open" disabled>Signal zur Swap-Ansicht mitnehmen</button>
 <p><small>Die Prüfung nutzt Hyperliquid-Perpetual-Daten. Der Jupiter-Dialog führt einen separaten Spot-Swap aus. Token und Betrag werden dort manuell gewählt.</small></p></section>

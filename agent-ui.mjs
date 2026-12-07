@@ -1,4 +1,5 @@
-import {market, compare, run, assess} from './agent-lab.mjs';
+import {market, compare, run, direction} from './agent-lab.mjs';
+import {auditStrategy,riskProfile,analyseNews,dailyReport} from './agent-reports.mjs';
 import {reviewTrade, currentReview, reviewKey} from './trade-review.mjs';
 
 const get = id=>document.getElementById(id);
@@ -40,19 +41,33 @@ function chart(id, series, key) {
 }
 
 function renderVariant() {
-  const {train,test,windows,costDrag}=comparison.variants[get('variant').selectedIndex];
+  const {bars,settings,variants}=comparison;
+  const variant=variants[get('variant').selectedIndex];
+  const {test,validation,train,windows,costDrag}=variant;
+  const audit=auditStrategy(bars,variant,settings);
+  const risk=riskProfile(bars,variant,settings,audit);
   chart('equity',test.points,'equity');
   chart('drawdown',test.points,'drawdown');
-  const weakSample=test.trades.length<10;
-  const performanceGap=train.net>0 && test.net<=0;
+  const signal=direction(bars,bars.length-1,variant.rules)?'Long':'Flat';
+  get('simulation').textContent=comparison.coin+' · '+bars.length+' Stundenkerzen · Signal '+signal+
+    ' · Schluss-Test '+usd(test.net)+' · '+test.trades.length+' geschlossene Trades.'+
+    (test.qty?' Eine Position ist am Ende zum Schlusskurs bewertet.':'');
   list('audit',[
-    'Zeitliche Trennung: 70 % Training, 30 % Test. Signal aus Kerzenschluss, Ausführung frühestens zur nächsten Eröffnung.',
-    performanceGap?'Overfitting-Indiz: positives Training, Test fällt auf null oder darunter.':'Kein Vorzeichenwechsel von positivem Training zu negativem Test. Das belegt keine Robustheit.',
-    weakSample?'Weniger als 10 geschlossene Test-Trades. Die Stichprobe ist klein.':'Weiter mit zusätzlichen, unberührten Zeiträumen validieren.',
-    'Kosten: '+comparison.settings.fee+' bps Gebühr und '+comparison.settings.slippage+' bps Slippage je Seite, '+comparison.settings.funding+' bps Funding je Stunde. Differenz zum Lauf ohne Kosten: '+usd(costDrag)+'.',
-    ...windows.map(({from,result})=>'Separates Testfenster ab '+new Date(from).toLocaleString('de-AT')+' · '+usd(result.net)+' · Drawdown '+pct(result.maxDrawdown)+' · '+result.trades.length+' Trades')
+    'Chronologisch: 60 % Basiszeitraum, 20 % Validierung, 20 % Schluss-Test. Vorauswahl anhand der Validierung.',
+    'Look-ahead-Prüfung: '+(audit.chronology?'Signale lagen vor oder zum Fill vor.':'Mindestens ein Fill ist zeitlich auffällig.')+
+      ' '+(audit.prefixChecks?'Drei gekürzte Backtests ergaben dieselben historischen Fills und Equity-Werte.':'Kürzungstest auffällig.'),
+    'Training '+usd(train.net)+' · Validierung '+usd(validation.net)+' · Schluss-Test '+usd(test.net)+'.',
+    'Gebühr '+settings.fee+' bps und Slippage '+settings.slippage+' bps je Seite · Funding '+settings.funding+' bps/Stunde.',
+    'Modellkosten ohne Funding '+usd(test.costsPaid)+' · Funding '+usd(test.fundingTotal)+' · Differenz ohne Kosten '+usd(costDrag)+'.',
+    ...windows.map(({from,result})=>'Separates Testfenster ab '+new Date(from).toLocaleDateString('de-AT')+' · '+usd(result.net)+' · Drawdown '+pct(result.maxDrawdown)),
+    ...(audit.flags.length?audit.flags:['Keine Auffälligkeit bei diesen Prüfungen. Weitere unabhängige Daten bleiben wichtig.'])
   ]);
-  get('risk').textContent='Test-Drawdown '+pct(test.maxDrawdown)+' · Einsatz '+comparison.settings.exposure+' % · kein zusätzlicher Hebel. '+(test.maxDrawdown>=10?'Drawdown erreicht die Demo-Prüfschwelle von 10 %. ':'')+'Live-Status: ungeprüft.';
+  get('risk').textContent='Test-Drawdown '+pct(test.maxDrawdown)+' · Einsatz '+settings.exposure+
+    ' % · eingestellter Hebel '+risk.leverage.toFixed(1)+'× · maximaler modellierter Portfoliohebel '+test.maxEffectiveLeverage.toFixed(2)+'×.';
+  list('risk-alerts',[
+    'Kostenstress: doppelte Gebühr und Slippage, höheres Funding · Netto '+usd(risk.stressed.net)+' · Drawdown '+pct(risk.stressed.maxDrawdown)+'.',
+    ...(risk.alerts.length?risk.alerts:['Diese Laborkriterien haben kein auffälliges Risikoprofil markiert.'])
+  ]);
   renderTradeReview();
 }
 
@@ -79,7 +94,7 @@ get('variant').onchange=renderVariant;
 get('settings').onsubmit=async event=>{
   event.preventDefault();
   const coin=get('coin').value;
-  const settings=Object.fromEntries(['exposure','fee','slippage','funding'].map(key=>[key,get(key).valueAsNumber]));
+  const settings=Object.fromEntries(['exposure','fee','slippage','funding','leverage'].map(key=>[key,get(key).valueAsNumber]));
   const selected=Object.fromEntries(['momentum','volatility'].map(key=>[key,get(key).checked]));
   get('analyze').disabled=true;
   get('arm').disabled=true;
@@ -88,9 +103,9 @@ get('settings').onsubmit=async event=>{
     const bars=await market(coin);
     const variants=compare(bars,settings,selected);
     comparison={coin,bars,settings,variants};
-    get('results').replaceChildren(...variants.map(({name,train,test})=>{
+    get('results').replaceChildren(...variants.map(({name,train,validation,test})=>{
       const row=document.createElement('tr');
-      for (const value of [name,usd(train.net),usd(test.net),pct(test.maxDrawdown),test.trades.length]) {
+      for (const value of [name,usd(train.net),usd(validation.net),usd(test.net),pct(test.maxDrawdown),test.trades.length]) {
         const cell=document.createElement('td');
         cell.textContent=value;
         row.append(cell);
@@ -99,6 +114,7 @@ get('settings').onsubmit=async event=>{
     }));
     get('variant').replaceChildren(...variants.map(({name})=>new Option(name)));
     get('variant').disabled=false;
+    get('variant').selectedIndex=variants.reduce((best,item,index)=>item.validation.net>variants[best].validation.net?index:best,0);
     renderVariant();
     get('arm').disabled=Boolean(session);
     get('status').textContent=coin+' · '+bars.length+' abgeschlossene Stundenkerzen';
@@ -107,8 +123,12 @@ get('settings').onsubmit=async event=>{
         .then(response=>response.ok?response.json():null).catch(()=>null);
       const candle=saved?.coin===coin ? null : (await market(coin,'1d')).at(-1);
       if (!saved && !candle) throw Error('Keine abgeschlossene Tageskerze.');
-      const day=candle ? {day:new Date(candle.t).toISOString().slice(0,10),close:candle.c,change:(candle.c/candle.o-1)*100} : saved;
-      get('report').textContent=day.day+' UTC · '+coin+' · Schluss '+usd(day.close)+' · Tag '+pct(day.change)+' · Testvarianten: '+variants.map(v=>v.name+' '+usd(v.test.net)).join(' / ');
+      const day=candle ? dailyReport(coin,candle,bars) : saved;
+      const range=Number.isFinite(day.low) && Number.isFinite(day.high) ? ' · Tagesspanne '+usd(day.low)+' bis '+usd(day.high) : '';
+      const volume=Number.isFinite(day.volume)?' · Volumen '+day.volume.toLocaleString('de-AT')+' '+coin:'';
+      get('report').textContent=day.day+' UTC · '+coin+' · Eröffnung '+usd(day.open)+' · Schluss '+usd(day.close)+' · Veränderung '+pct(day.change)+range+volume+
+        (day.signal?' · Basissignal '+day.signal:'');
+      list('daily-studies',(day.studies??[]).map(study=>study.name+' · Netto '+usd(study.net)+' · Drawdown '+pct(study.drawdown)+' · '+study.trades+' Trades'));
     } catch (error) {
       get('report').textContent=error.message;
     }
@@ -124,16 +144,31 @@ get('news').onclick=async ()=>{
   const coin=get('coin').value;
   get('news').disabled=true;
   get('social-status').textContent='X-Posts und Antworten werden geladen …';
+  get('news-summary').textContent='Zeitfenster werden abgeglichen …';
   list('social',[]);
+  list('news-impact',[]);
   try {
     const response=await fetch('./api/x?coin='+encodeURIComponent(coin),{signal:AbortSignal.timeout(15000)});
-    if (!response.ok) throw Error('X-Zugang fehlt oder meldet HTTP '+response.status+'.');
-    const posts=assess(await response.json());
+    if (!response.ok) throw Error('X-Daten sind nicht erreichbar. Für X ist der konfigurierte Node.js-Server nötig.');
+    const raw=await response.json();
+    if (!Array.isArray(raw)) throw Error('Der Server hat keine gültigen X-Daten zurückgegeben.');
+    const bars=comparison?.coin===coin ? comparison.bars : await market(coin);
+    const posts=analyseNews(raw,bars);
     const totals=Object.groupBy(posts,post=>post.signal);
-    get('social-status').textContent=coin+' · '+posts.length+' Posts und Antworten · '+Object.entries(totals).map(([label,rows])=>label+' '+rows.length).join(' · ');
-    list('social',posts.map(post=>new Date(post.created_at).toLocaleString('de-AT')+' · '+post.signal+' · '+post.text));
+    get('social-status').textContent=coin+' · '+posts.length+' Posts, davon '+posts.filter(post=>post.reply).length+' Antworten · '+
+      Object.entries(totals).map(([label,rows])=>label+' '+rows.length).join(' · ');
+    list('social',posts.map(post=>new Date(post.created_at).toLocaleString('de-AT')+' · '+(post.reply?'Antwort':'Post')+
+      (Number.isFinite(post.likes)?' · '+post.likes+' Likes':'')+' · '+post.text));
+    const compared=posts.filter(post=>post.change!==null);
+    const directional=compared.filter(post=>['Positiv','Negativ'].includes(post.signal));
+    const aligned=directional.filter(post=>post.signal==='Positiv'?post.change>0:post.change<0);
+    get('news-summary').textContent=compared.length+' von '+posts.length+' Posts mit vollständigem Kursfenster. '+
+      aligned.length+' von '+directional.length+' eindeutigen Schlagwortsignalen passten zur beobachteten Richtung.';
+    list('news-impact',posts.map(post=>new Date(post.created_at).toLocaleString('de-AT')+' · '+post.signal+' · '+
+      (post.change===null?'vollständiges Kursfenster fehlt':pct(post.change)+' bis zum Ende der nächsten vollen Stunde')));
   } catch (error) {
     get('social-status').textContent=error.message;
+    get('news-summary').textContent='Kein gemeinsames Kurs- und X-Signal verfügbar.';
   } finally {
     get('news').disabled=false;
   }
