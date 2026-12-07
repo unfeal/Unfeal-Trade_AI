@@ -1,0 +1,45 @@
+name: Android APK smoke test
+on:
+  push:
+    branches: [main]
+    paths:
+      - android/memecoin-desk.apk
+      - .github/workflows/android-smoke-test.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the Android package signature
+        run: |
+          set -euo pipefail
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --verbose android/memecoin-desk.apk
+      - name: Launch Android 14 and open the paper demo
+        run: |
+          set -euo pipefail
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          image='system-images;android-34;google_apis;x86_64'
+          sdkmanager --install 'emulator' "$image"
+          echo no | avdmanager create avd --name memecoin-smoke --package "$image"
+          "$ANDROID_HOME/emulator/emulator" -avd memecoin-smoke -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'tail -60 "$RUNNER_TEMP/emulator.log"; adb logcat -d -s AndroidRuntime:E; adb emu kill || true' EXIT
+          timeout 300 bash -c 'adb wait-for-device; until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          adb shell input keyevent 82
+          adb install android/memecoin-desk.apk
+          adb shell am start -W -n com.unfeal.memecoindesk/.MainActivity
+          for attempt in 1 2 3 4 5; do
+            adb shell pidof com.unfeal.memecoindesk
+            if adb shell uiautomator dump /sdcard/window.xml && adb shell cat /sdcard/window.xml | grep -q 'Automatik starten'; then
+              echo 'Paper demo rendered in Android WebView.'
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'Paper demo control is absent from the Android view.'
+          adb shell cat /sdcard/window.xml || true
+          exit 1
