@@ -1,0 +1,18 @@
+# Memecoin Desk
+
+Mobile Web-App für Solana-Paper-Trading und regelbasierte Marktanalyse. Enthält einen separat konfigurierbaren Spot-Bot für Jupiter.
+
+## Start
+
+ZIP entpacken und im Ordner mit Node.js 22+ `node lab-server.mjs` ausführen. Die App läuft dann unter http://127.0.0.1:8787. Setup für den Spot-Bot steht in SPOT-START.txt. Paper ist der Standardmodus. Mainnet wurde nicht live getestet.
+
+## Updates
+
+Die App prüft beim Öffnen und bei aktiver Ansicht regelmäßig den neuesten stabilen GitHub-Release. Bei einer höheren Version öffnet sie ein Popup mit dem Release-Link. Installation erfolgt durch Austausch der App-Dateien bei beendetem Server. Lokale Konfiguration, Bot-Wallet und Zustandsdateien bleiben erhalten.
+
+Das Standard-Repository lautet `unfeal/Unfeal-Trade_AI`. Beim lokalen Server lässt es sich über `MEME_DESK_GITHUB_REPO` ändern. Für ein privates Repository kann serverseitig `MEME_DESK_GITHUB_TOKEN` mit Leserecht für Repository-Inhalte gesetzt werden.
+
+Ein Release nutzt einen stabilen Tag wie `v1.0.0` passend zu `installedVersion` in `app-release.mjs`. Bei einem Update der statischen PWA zusätzlich die Cache-Version in `sw.js` erhöhen.
+
+Wallet-Dateien, API-Schlüssel, persönliche Konfiguration und Handelszustand gehören nicht ins Repository.
+
