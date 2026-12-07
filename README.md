@@ -8,7 +8,7 @@ ZIP entpacken und im Ordner mit Node.js 22+ `node lab-server.mjs` ausführen. Di
 
 ## Updates
 
-Die App prüft beim Öffnen und bei aktiver Ansicht regelmäßig den neuesten stabilen GitHub-Release. Bei einer höheren Version öffnet sie ein Popup mit dem Release-Link. Installation erfolgt durch Austausch der App-Dateien bei beendetem Server. Lokale Konfiguration, Bot-Wallet und Zustandsdateien bleiben erhalten.
+Die App prüft beim Öffnen und bei aktiver Ansicht regelmäßig den neuesten stabilen GitHub-Release. Unter **Nach Updates suchen** lässt sich die Prüfung auch manuell anstoßen. Bei einer höheren Version öffnet die App ein Popup mit dem Release-Link und einem ZIP-Download, sofern die Datei zum Release gehört. Installation erfolgt durch Austausch der App-Dateien bei beendetem Server. Lokale Konfiguration, Bot-Wallet und Zustandsdateien bleiben erhalten.
 
 Das Standard-Repository lautet `unfeal/Unfeal-Trade_AI`. Beim lokalen Server lässt es sich über `MEME_DESK_GITHUB_REPO` ändern. Für ein privates Repository kann serverseitig `MEME_DESK_GITHUB_TOKEN` mit Leserecht für Repository-Inhalte gesetzt werden.
 

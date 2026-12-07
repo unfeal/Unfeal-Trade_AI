@@ -1,31 +1,58 @@
 import {installedVersion,defaultRepository,latestUpdate} from './app-release.mjs';
 
-let lastCheck=0;
-async function checkUpdate() {
-  if (document.hidden || Date.now()-lastCheck<15*60000) return;
+const get=id=>document.getElementById(id);
+const button=get('update-check');
+const status=get('update-status');
+const dialog=get('update-dialog');
+const dismissalKey='memecoin-update-dismissed';
+let lastCheck=0, busy=false, shownVersion;
+
+get('app-version').textContent='Version '+installedVersion;
+dialog.addEventListener('close',()=>{
+  try {localStorage.setItem(dismissalKey,shownVersion);} catch {}
+});
+
+async function fetchUpdate() {
+  const local=await fetch('./api/update',{cache:'no-store',signal:AbortSignal.timeout(6000)}).catch(()=>null);
+  if (local?.ok && local.headers.get('content-type')?.includes('application/json')) return (await local.json()).update;
+  const remote=await fetch('https://api.github.com/repos/'+defaultRepository+'/releases/latest',{signal:AbortSignal.timeout(6000)});
+  if (!remote.ok) throw Error('GitHub meldet HTTP '+remote.status);
+  return latestUpdate(await remote.json(),defaultRepository);
+}
+
+async function checkUpdate(manual=false) {
+  if (busy || (!manual && (document.hidden || Date.now()-lastCheck<15*60000))) return;
+  busy=true;
   lastCheck=Date.now();
+  button.disabled=true;
+  if (manual) status.textContent='Suche nach Updates …';
   try {
-    let response=await fetch('./api/update',{cache:'no-store',signal:AbortSignal.timeout(6000)});
-    let update;
-    if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
-      ({update}=await response.json());
-    } else {
-      response=await fetch('https://api.github.com/repos/'+defaultRepository+'/releases/latest',{signal:AbortSignal.timeout(6000)});
-      if (!response.ok) return;
-      update=latestUpdate(await response.json(),defaultRepository);
+    const update=await fetchUpdate();
+    const release=update?.url?.match(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/(v?\d+\.\d+\.\d+)$/);
+    if (!release || update.version!==release[1].replace(/^v/,'')) {
+      if (manual) status.textContent='Du nutzt die aktuelle Version.';
+      return;
     }
-    if (!update || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/v?\d+\.\d+\.\d+$/.test(update.url)) return;
-    if (localStorage.getItem('memecoin-update-dismissed')===update.version) return;
-    const dialog=document.getElementById('update-dialog');
-    if (dialog.open) return;
-    document.getElementById('update-version').textContent='Version '+update.version+' ist verfügbar. Installiert ist '+installedVersion+'.';
-    document.getElementById('update-link').href=update.url;
+    let dismissed;
+    try {dismissed=localStorage.getItem(dismissalKey);} catch {}
+    if ((!manual && dismissed===update.version) || dialog.open) return;
+    shownVersion=update.version;
+    get('update-version').textContent='Version '+update.version+' ist verfügbar. Installiert ist '+installedVersion+'.';
+    get('update-link').href=update.url;
+    const download=get('update-download');
+    const expected=update.url.replace('/releases/tag/','/releases/download/')+'/memecoin-desk-mobile.zip';
+    download.hidden=update.download!==expected;
+    if (!download.hidden) download.href=expected;
+    status.textContent='';
     dialog.showModal();
-    dialog.addEventListener('close',()=>localStorage.setItem('memecoin-update-dismissed',update.version),{once:true});
   } catch {
-    // The app remains usable when GitHub is unavailable.
+    if (manual) status.textContent='Update-Suche fehlgeschlagen. Prüfe deine Verbindung zu GitHub.';
+  } finally {
+    button.disabled=false;
+    busy=false;
   }
 }
+button.addEventListener('click',()=>checkUpdate(true));
 void checkUpdate();
 setInterval(checkUpdate,15*60000);
-document.addEventListener('visibilitychange',checkUpdate);
+document.addEventListener('visibilitychange',()=>checkUpdate());

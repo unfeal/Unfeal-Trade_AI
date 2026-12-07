@@ -37,9 +37,10 @@
 <button id="arm" disabled>Paper-Sitzung starten</button> <button id="poll" disabled>Neue Kerzen prüfen</button>
 <p><button id="stop-paper" disabled>Sitzung beenden</button></p><ul id="paper-trades"></ul>
 <small>Die Sitzung wird in diesem Browser gespeichert. Sie prüft neue Kerzen automatisch, solange der Tab aktiv ist, und holt nach dem Öffnen verfügbare Kerzen nach.</small></section>
+<footer class="update-footer"><span id="app-version"></span> <button id="update-check" type="button">Nach Updates suchen</button><span id="update-status" role="status"></span></footer>
 </main>
 <script type="module" src="./agent-ui.mjs"></script>
-<style>#update-dialog{border:1px solid #d5aaff70;border-radius:22px;padding:24px;color:#faf3ff;background:#392054;max-width:min(360px,calc(100vw - 32px));box-shadow:0 12px 50px #17052690}#update-dialog::backdrop{background:#160b27a0;backdrop-filter:blur(8px)}#update-dialog a{color:#f0d7ff}#update-dialog form{margin-top:12px}</style>
-<dialog id="update-dialog" aria-labelledby="update-heading"><h2 id="update-heading">Update verfügbar</h2><p id="update-version"></p><a id="update-link" target="_blank" rel="noopener noreferrer">GitHub-Release öffnen</a><form method="dialog"><button>Schließen</button></form></dialog>
+<style>.update-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0;font-size:13px}.update-footer button{font-size:13px}#update-status{flex-basis:100%}#update-download:not([hidden]){display:inline-block;margin:0 12px 12px 0;font-weight:700}#update-dialog{border:1px solid #d5aaff70;border-radius:22px;padding:24px;color:#faf3ff;background:#392054;max-width:min(360px,calc(100vw - 32px));box-shadow:0 12px 50px #17052690}#update-dialog::backdrop{background:#160b27a0;backdrop-filter:blur(8px)}#update-dialog a{color:#f0d7ff}#update-dialog form{margin-top:12px}</style>
+<dialog id="update-dialog" aria-labelledby="update-heading"><h2 id="update-heading">Update verfügbar</h2><p id="update-version"></p><a id="update-download" target="_blank" rel="noopener noreferrer" hidden>App-ZIP herunterladen</a><a id="update-link" target="_blank" rel="noopener noreferrer">GitHub-Release öffnen</a><form method="dialog"><button>Schließen</button></form></dialog>
 <script type="module" src="./update-ui.mjs"></script>
 </html>
