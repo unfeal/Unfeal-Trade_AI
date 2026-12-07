@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#23113e">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Memecoin Desk</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#23113e;color:#261a33;font:16px system-ui}main{max-width:640px;margin:auto;padding:20px 14px max(24px,env(safe-area-inset-bottom))}header,.actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:23px;margin:0}h2{font-size:17px;margin:0 0 12px}section{background:#fff;border:1px solid #e0d7e9;border-radius:20px;padding:17px;margin:12px 0}#mode{font-size:12px;color:#47216f;background:#ece0fa;padding:6px 10px;border-radius:20px}small,dt{color:#60516e}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#metrics>div:first-child{grid-column:span 2}#metrics>div:first-child dd{font-size:clamp(38px,11vw,62px);letter-spacing:-.06em}dd{font-weight:750;margin:3px 0;font-variant-numeric:tabular-nums}button,input{font:inherit;min-height:44px;border-radius:10px}button{border:0;background:#492479;color:#fff;padding:8px 12px;cursor:pointer}button:disabled{opacity:.5}#step{background:#fff;color:#492479;border:1px solid #cdb8e1}input{display:block;width:100%;margin-top:4px;padding:6px;border:1px solid #b9a7cb}ol,ul{margin:0 0 10px;padding-left:22px}li{padding:9px 0;border-bottom:1px solid #eee7f5;overflow-wrap:anywhere}#stages li::marker{font-weight:bold;color:#653493}canvas{display:block;width:100%;height:auto}#tick{font-variant-numeric:tabular-nums}#active-risk{font-size:14px}</style><style>
+body{color:#faf5ff;background:radial-gradient(ellipse at 86% 6%,#6b3299,transparent 52%),radial-gradient(ellipse at 0% 40%,#4b2680,transparent 63%),#23113e;background-attachment:fixed;min-height:100vh}
+main{padding-top:26px}header{margin-bottom:20px}h1{font-size:clamp(23px,6vw,32px);letter-spacing:-.045em}h2{font-size:16px;letter-spacing:-.02em}
+section{background:linear-gradient(145deg,#f1d8ff28,#d9a8ff10 65%);border:1px solid #f5d9ff40;border-top-color:#f5d9ff68;border-radius:26px;box-shadow:0 12px 32px #17052650,inset 0 1px 0 #ffffff21;backdrop-filter:blur(20px);padding:19px}
+section:first-of-type{background:radial-gradient(ellipse at 88% 0%,#ca9dff38,transparent 62%),linear-gradient(145deg,#f1d8ff30,#b77bed17)}
+#mode{color:#f7eaff;background:#f4d8ff22;border:1px solid #ead0ff44}small,dt{color:#e2cdef}button,#step{border-radius:16px;border:1px solid #f5dcff6b;box-shadow:inset 0 1px #fff3;color:#fff;background:linear-gradient(160deg,#9759d2,#6531a0)}#step{background:#e2baff1c}input{color:#fff;background:#1a0c305c;border-color:#e5c4ff55;border-radius:13px}#metrics{margin-bottom:8px}#metrics>div:not(:first-child){border-radius:15px;background:#1c0c362e;padding:9px 10px}#metrics>div:first-child dd{line-height:1.04;margin-bottom:10px}canvas{aspect-ratio:3.3;object-fit:fill}li{border-color:#e8c8ff23}#stages{list-style:none;padding:0;display:grid;gap:6px;counter-reset:agent}#stages li{display:flex;align-items:center;gap:9px;border:1px solid #dec0ff23;background:#22113754;border-radius:14px;padding:8px 10px;counter-increment:agent}#stages li::before{content:counter(agent);flex:0 0 25px;height:25px;display:grid;place-items:center;border-radius:9px;background:#c78aff36;color:#f6e5ff;font-size:12px;font-weight:700}
+</style>
+<style>
+#ticker{display:flex;gap:7px;overflow-x:auto;margin:0 0 12px;padding:2px 0 5px}
+.pill{display:inline-flex;white-space:nowrap;border-radius:20px;padding:5px 9px;background:#d9a7ff21;border:1px solid #efccff36;font-size:12px}
+.positive{color:#d8ffe9}.negative{color:#ffd4e5}.controls{margin-bottom:10px}
+section:first-of-type .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#metrics>div:first-child{grid-column:1/-1}#metrics dt{font-size:12px}#metrics>div:first-child dt{font-size:14px}#metrics>div:not(:first-child){padding:8px}#metrics dd{font-size:14px}
+#stages li{display:grid;grid-template-columns:26px minmax(61px,auto) 1fr;gap:8px;font-size:13px;overflow-wrap:anywhere}
+#stages li::before{content:'';width:10px;height:10px;margin:auto;background:#be8eff;box-shadow:0 0 9px #ce9bff66}
+#stages li:nth-child(2)::before{background:#ff99c5}#stages li:nth-child(3)::before{background:#b3aeff}#stages li:nth-child(4)::before{background:#ffd096}#stages li:nth-child(5)::before{background:#a6e8ed}
+h2:has(.pill){display:flex;align-items:center;justify-content:space-between}summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:12px}#log{font:13px/1.5 system-ui}
+</style>
+<style>
+.balance-card{position:relative;overflow:hidden;padding:24px!important;background:radial-gradient(ellipse at 92% 10%,#b47dfb85,transparent 58%),linear-gradient(135deg,#472169,#291440)!important;isolation:isolate}
+.balance-art{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}.balance-art i{position:absolute;right:-12%;top:-38%;width:67%;height:160%;border:1px solid #f1d5ff58;border-radius:46%;transform:rotate(36deg);background:linear-gradient(135deg,#eaccff19,transparent);box-shadow:inset 0 0 30px #f4e3ff22}.balance-art i:nth-child(2){right:-21%}.balance-art i:nth-child(3){right:-30%}
+#balance{font-size:clamp(34px,10vw,62px);font-weight:780;letter-spacing:-.065em;margin:4px 0 9px}.balance-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.balance-stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e8c8ff55;margin:21px 0 0;padding-top:13px}.balance-stats dd{font-size:22px}
+.profit-bar{display:flex;height:12px;background:#1a0c36a0;border-radius:12px;overflow:hidden;margin:12px 0}.profit-bar span{height:100%;display:block}
+#agent-breakdown,#completed{list-style:none;padding:0}#agent-breakdown li,#completed li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}#agent-breakdown i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.trade-detail{color:#e2cdef;display:block;margin-top:3px}#log{max-height:240px;overflow:auto}
+</style>
+<main>
+<header><h1>Memecoin Desk</h1><span id="mode">Paper · Demo</span><a class="pill" style="color:white" href="./live.html">Live-Trading</a><a class="pill" style="color:white" href="./agent-lab.html">Agenten-Labor</a><a class="pill" style="color:white" href="./spot.html">Spot-Bot</a></header>
+<div id="ticker" aria-label="Simulierte Token"></div><div class="actions controls"><div><button id="step">Nächster Tick</button> <button id="run" aria-pressed="false">Automatik starten</button></div><small id="tick"></small></div>
+<section class="balance-card" aria-label="Portfolio">
+<div class="balance-art" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="balance-content"><small>Portfolio-Balance</small><div id="balance"></div>
+<div class="balance-meta"><span class="pill">SOLANA · USD</span><strong id="gain"></strong></div>
+<dl class="balance-stats"><div><dt>Trades</dt><dd id="total-trades"></dd></div><div><dt>Erfolgsrate</dt><dd id="win-rate"></dd></div></dl></div>
+</section>
+<section><h2>Profit by Agent</h2><div id="profit-bar" class="profit-bar" role="img"></div>
+<ul id="agent-breakdown"></ul><small>Verteilung positiver realisierter Gewinne nach ausführendem Agenten. Netto-P&L inklusive Verlusten steht oben.</small></section>
+<section><div class="actions"><h2>Abgeschlossene Trades</h2><button id="export" disabled>CSV exportieren</button></div><ul id="completed"></ul></section>
+<section><div class="actions"><h2>Agenten-Logs</h2><span class="pill">Regelbasierte Demo</span></div><ol id="stages"></ol><ul id="log"></ul></section>
+<section><h2>Offene Positionen</h2><ul id="positions"></ul></section>
+<section><details><summary>Risikoeinstellungen</summary>
+<form id="risk-form" class="grid">
+<label>Max. Einsatz (%) <input id="size" type="number" min="1" max="25" step="1" value="8" required></label>
+<label>Stop-Loss (%) <input id="stop" type="number" min="1" max="99" step="1" value="8" required></label>
+<label>Kursziel (%) <input id="target" type="number" min="1" max="500" step="1" value="12" required></label>
+<button>Übernehmen</button></form>
+<p id="active-risk" role="status"></p><small>Änderungen gelten für neue Positionen.</small></details></section>
+</main>
+<script>
+'use strict';
+const initial = 1000;
+const cost = 0.005;
+const tokens = [
+  {name:'DEMO-NOVA', price:1, liquidity:48000, dev:2, sellable:true},
+  {name:'DEMO-ORB', price:2, liquidity:32000, dev:4, sellable:true},
+  {name:'DEMO-VOID', price:1, liquidity:8000, dev:14, sellable:false}
+];
+let cash = initial, tick = 0, wins = 0, losses = 0, closed = 0, timer;
+const positions = new Map();
+
+const events = [];
+const trades = [];
+let risk = {size:0.08,stop:0.08,target:0.12};
+const roles = ['Scanner','Safety','Analyst','Risk','Executor'];
+const stages = roles.map(() => 'Bereit');
+const get = id => document.getElementById(id);
+const dollars = n => n.toLocaleString('de-AT',{style:'currency',currency:'USD'});
+const equity = () => cash + [...positions.values()].reduce((sum,p) => sum + p.qty*p.token.price,0);
+function record(message) {
+  events.unshift('Tick '+tick+' · '+message);
+  if (events.length > 60) events.pop();
+}
+function advance() {
+  tick++;
+  for (const [i,token] of tokens.entries()) {
+    token.change = 0.055*Math.sin(tick*0.55+i*2);
+    token.price *= 1+token.change;
+  }
+  const exits = [];
+  for (const [token,p] of positions) {
+    const change = token.price/p.entry-1;
+    if (change > -p.stop && change < p.target) continue;
+    const proceeds = p.qty*token.price*(1-cost);
+    const pnl = proceeds-p.debit;
+    cash += proceeds;
+    positions.delete(token);
+    closed++;
+    trades.push([tick,'SELL',token.name,token.price,p.qty,p.qty*token.price*cost,proceeds,pnl]);
+    if (pnl>0) wins++;
+    if (pnl<0) losses++;
+    exits.push(token.name+' '+dollars(pnl));
+    record('SELL '+token.name+' · '+(change<0?'Stop':'Kursziel')+' · Netto '+dollars(pnl));
+  }
+  const token = tokens[(tick-1)%tokens.length];
+  stages[0] = token.name+' erkannt';
+  const safe = token.sellable && token.liquidity>=20000 && token.dev<=5;
+  stages[1] = safe ? 'Demo-Filter bestanden' : 'Blockiert · simulierte Handelbarkeit, Liquidität oder Entwickleranteil';
+  const signal = safe && token.change>0.025;
+  stages[2] = safe ? (signal?'BUY · positives Momentum':'HOLD · kein Einstiegssignal') : 'Übersprungen';
+  const budget = Math.min(cash,equity()*risk.size);
+  const enter = signal && !positions.has(token) && budget>=10 && !exits.some(exit=>exit.startsWith(token.name+' '));
+  stages[3] = enter ? dollars(budget)+' inkl. Kosten' : signal ? 'Einstieg gesperrt · Budget, offene Position oder Ausstieg im selben Tick' : 'Keine neue Position';
+  if (enter) {
+    cash -= budget;
+    const gross = budget/(1+cost);
+    const qty = gross/token.price;
+    positions.set(token,{token,qty,entry:token.price,debit:budget,stop:risk.stop,target:risk.target});
+    trades.push([tick,'BUY',token.name,token.price,qty,gross*cost,-budget,'']);
+    record('BUY '+token.name+' · '+dollars(budget));
+  } else if (!safe) {
+    record('SKIP '+token.name+' · Sicherheitsfilter');
+  }
+  stages[4] = [...exits.map(exit=>'SELL '+exit), ...(enter?['BUY '+token.name]:[])].join(' · ') || 'Keine Ausführung';
+
+  render();
+}
+function list(id,items) {
+  get(id).replaceChildren(...items.map(text=>{
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+}
+function render() {
+  get('ticker').replaceChildren(...tokens.map(token=>{
+    const item=document.createElement('span');
+    const movement=(token.change ?? 0)*100;
+    item.className='pill '+(movement<0?'negative':'positive');
+    item.textContent=token.name.replace('DEMO-','')+' '+(movement>=0?'+':'')+movement.toFixed(2)+' %';
+    return item;
+  }));
+
+  get('export').disabled = trades.length===0;
+  get('active-risk').textContent = 'Aktiv · Einsatz '+Math.round(risk.size*100)+' % · Stop −'+Math.round(risk.stop*100)+' % · Ziel +'+Math.round(risk.target*100)+' %';
+  get('tick').textContent = 'Tick '+tick;
+  get('balance').textContent = dollars(equity());
+  const pnl = equity()-initial;
+  get('gain').textContent = (pnl>0?'+':'')+dollars(pnl);
+  get('gain').className = pnl<0?'negative':'positive';
+  get('total-trades').textContent = closed;
+  get('win-rate').textContent = closed ? (wins/closed).toLocaleString('de-AT',{style:'percent',maximumFractionDigits:1}) : '—';
+  const sells = trades.filter(row=>row[1]==='SELL');
+  const positiveProfit = sells.reduce((sum,row)=>sum+Math.max(0,row[7]),0);
+  const colors = ['#be8eff','#ff99c5','#b3aeff','#ffd096','#a6e8ed'];
+  const bar = get('profit-bar');
+  bar.replaceChildren();
+  bar.setAttribute('aria-label',positiveProfit>0?'Executor: 100 % der positiven realisierten Gewinne':'Noch keine positiven realisierten Gewinne');
+  if (positiveProfit>0) {
+    const segment=document.createElement('span');
+    segment.style.width='100%';
+    segment.style.background=colors[4];
+    bar.append(segment);
+  }
+  get('agent-breakdown').replaceChildren(...roles.map((role,i)=>{
+    const row=document.createElement('li');
+    const name=document.createElement('span');
+    const dot=document.createElement('i');
+    dot.style.background=colors[i];
+    name.append(dot,role);
+    const value=document.createElement('strong');
+    value.textContent=(positiveProfit ? (i===4?'100 %':'0 %') : '—')+' · '+(i===4?closed:0)+' Trades';
+    row.append(name,value);
+    return row;
+  }));
+  list('completed',sells.length ? sells.slice(-20).reverse().map(row=>row[2]+' · Tick '+row[0]+' · Executor · '+dollars(row[7])) : ['Noch keine abgeschlossenen Trades']);
+  get('stages').replaceChildren(...roles.map((role,i)=>{
+    const row=document.createElement('li');
+    const label=document.createElement('strong');
+    const status=document.createElement('span');
+    label.textContent=role;
+    status.textContent=stages[i];
+    row.append(label,status);
+    return row;
+  }));
+  list('positions',positions.size?[...positions.values()].map(p=>p.token.name+' · Positionswert '+dollars(p.qty*p.token.price)):['Keine offenen Positionen']);
+  list('log',events.length?events:['Noch keine Ereignisse']);
+
+}
+get('risk-form').onsubmit=event=>{
+  event.preventDefault();
+  if (!event.currentTarget.reportValidity()) return;
+  risk = {size:get('size').valueAsNumber/100,stop:get('stop').valueAsNumber/100,target:get('target').valueAsNumber/100};
+  render();
+};
+function tradeCsv() {
+  const header = ['tick','side','token','price_usd','quantity','fee_usd','cash_flow_usd','realized_pnl_usd'];
+  return [header,...trades].map(row=>row.join(',')).join('\r\n')+'\r\n';
+}
+get('export').onclick=()=>{
+  const url = URL.createObjectURL(new Blob([tradeCsv()],{type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'solana-paper-trades.csv';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+get('step').onclick=advance;
+get('run').onclick=()=>{
+  if(timer) {
+    clearInterval(timer);
+    timer=undefined;
+  } else {
+    advance();
+    timer=setInterval(advance,1200);
+  }
+  get('run').textContent=timer?'Automatik pausieren':'Automatik starten';
+  get('run').setAttribute('aria-pressed',Boolean(timer));
+};
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').catch(console.warn);
+}
+</script>
+<style>#update-dialog{border:1px solid #d5aaff70;border-radius:22px;padding:24px;color:#faf3ff;background:#392054;max-width:min(360px,calc(100vw - 32px));box-shadow:0 12px 50px #17052690}#update-dialog::backdrop{background:#160b27a0;backdrop-filter:blur(8px)}#update-dialog a{color:#f0d7ff}#update-dialog form{margin-top:12px}</style>
+<dialog id="update-dialog" aria-labelledby="update-heading"><h2 id="update-heading">Update verfügbar</h2><p id="update-version"></p><a id="update-link" target="_blank" rel="noopener noreferrer">GitHub-Release öffnen</a><form method="dialog"><button>Schließen</button></form></dialog>
+<script type="module" src="./update-ui.mjs"></script>
+</html>

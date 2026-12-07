@@ -1,0 +1,27 @@
+name: Publish Memecoin Desk
+on:
+  push:
+    branches: [main]
+    paths: [app-release.mjs]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: memecoin-desk-release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node --input-type=module -e "import {installedVersion} from './app-release.mjs'; console.log(installedVersion)")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            exit 0
+          fi
+          git archive --format=zip --output=memecoin-desk-mobile.zip HEAD
+          gh release create "$tag" memecoin-desk-mobile.zip --target "$GITHUB_SHA" --title "Memecoin Desk $version" --generate-notes

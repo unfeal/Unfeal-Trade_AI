@@ -16,3 +16,6 @@ Ein Release nutzt einen stabilen Tag wie `v1.0.0` passend zu `installedVersion` 
 
 Wallet-Dateien, API-Schlüssel, persönliche Konfiguration und Handelszustand gehören nicht ins Repository.
 
+## Veröffentlichung
+
+Der GitHub-Workflow veröffentlicht eine neue stabile Version, sobald die Versionsnummer in app-release.mjs auf main erhöht wird.

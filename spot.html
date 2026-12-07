@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memecoin Desk · Spot-Bot</title>
+<style>
+body{margin:0;color:#faf3ff;background:radial-gradient(at top right,#683799,#22113e 70%) fixed;font:16px system-ui}main{max-width:600px;margin:auto;padding:20px}a{color:#e8c7ff}section{border:1px solid #e8c7ff55;border-radius:22px;padding:18px;margin:12px 0;background:#edd1ff19}button{background:#63358e;color:white;border:1px solid #e8c7ff55;border-radius:12px;padding:12px;font:inherit}button:disabled{opacity:.5}#wallet,li{overflow-wrap:anywhere}#status{line-height:1.55}#tokens{list-style:none;padding:0}#tokens li{display:grid;grid-template-columns:1fr 105px;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #edd1ff40}canvas{width:105px;height:36px}small{display:block;color:#ecdaf8}
+</style>
+<main><a href="./index.html">Zur Übersicht</a><h1>Automatischer Spot-Bot</h1>
+<section><p id="mode"></p><p id="status" role="status">Dienst wird geprüft …</p>
+<p id="wallet"></p><p id="position"></p>
+<button id="start" disabled>Bot starten</button> <button id="stop" disabled>Bot pausieren</button>
+<p>Pause stoppt neue Orders. Offene Positionen werden dabei gehalten.</p></section>
+<section><h2>Verbindungstest</h2><button id="check" disabled>APIs und Routes prüfen</button><p id="check-time"></p><ul id="check-results"></ul></section>
+<section><h2>Token-Verläufe</h2><p id="discovery-status"></p><small>Jupiter-Kaufquotes in SOL, Vergleich mit bis zu sechs vorherigen Minutenmessungen.</small><ul id="tokens"></ul></section>
+<section><h2>Trade-Verlauf</h2><ul id="trades"></ul></section></main>
+<script>
+const get=id=>document.getElementById(id);
+let inFlight=false;
+function tokenRow(token) {
+  const row=document.createElement('li');
+  const text=document.createElement('div');
+  const detail=document.createElement('small');
+  text.textContent=token.label+' · '+(token.change===null?'—':new Intl.NumberFormat('de-AT',{style:'percent',signDisplay:'always',maximumFractionDigits:2}).format(token.change/100));
+  const liquidity=Number.isFinite(token.liquidity)?' · '+Math.round(token.liquidity).toLocaleString('de-AT')+' USD Liquidität · Score '+token.organicScore.toFixed(0):'';
+  detail.textContent=token.source+liquidity+' · '+token.status;
+  text.append(detail);
+  const canvas=document.createElement('canvas');
+  canvas.width=210;
+  canvas.height=72;
+  canvas.setAttribute('aria-hidden','true');
+  const values=token.trend;
+  if (values.length>1) {
+    const ctx=canvas.getContext('2d');
+    const low=Math.min(...values), span=Math.max(...values)-low||1;
+    ctx.beginPath();
+    values.forEach((value,i)=>{
+      const x=4+i*202/(values.length-1), y=68-(value-low)*64/span;
+      if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.lineWidth=3;
+    ctx.strokeStyle=values.at(-1)>=values[0]?'#d8b8ff':'#ffb4da';
+    ctx.stroke();
+  }
+  row.append(text,canvas);
+  return row;
+}
+async function state(action) {
+  if (inFlight && !action) return;
+  inFlight=true;
+  try {
+    const res=await fetch('./api/spot'+(action?'?action='+action:''),{method:action?'POST':'GET',cache:'no-store',signal:AbortSignal.timeout(action==='check'?70000:6000)});
+    if (!res.ok) throw Error(res.status===503?'Spot-Dienst ist noch nicht konfiguriert.':'Spot-Dienst ist nicht erreichbar.');
+    const s=await res.json();
+    get('mode').textContent=s.live?'Mainnet · echtes Guthaben':'Paper · Jupiter-Quotes';
+    get('status').textContent=s.pending?'Ausstehende Order · '+s.message+' · '+(s.pending.signature??s.pending.requestId):(s.active?'Aktiv':'Pausiert')+' · '+s.message;
+    get('wallet').textContent=s.address?'Bot-Wallet: '+s.address+' · SOL: '+(s.balance==null?'—':s.balance/1e9):'Paper-Betrieb';
+    const name=mint=>s.tokens.find(token=>token.mint===mint)?.label??mint;
+    get('position').textContent=s.position?'Position · '+name(s.position.mint)+' · '+s.position.qty+' Basiseinheiten':'Keine offene Position';
+    get('tokens').replaceChildren(...s.tokens.map(tokenRow));
+    get('discovery-status').textContent=s.discoveryStatus;
+    get('start').disabled=s.active||s.busy||Boolean(s.pending);
+    get('stop').disabled=!s.active;
+    get('check').disabled=s.active||s.busy||Boolean(s.pending);
+    if (s.check) {
+      get('check-time').textContent='Geprüft '+new Date(s.check.time).toLocaleString('de-AT');
+      get('check-results').replaceChildren(...s.check.checks.map(check=>{
+        const row=document.createElement('li');
+        row.textContent=(check.ok?'✓ ':'! ')+check.name+' · '+check.detail;
+        return row;
+      }));
+    }
+    get('trades').replaceChildren(...s.log.map(trade=>{
+      const row=document.createElement('li');
+      row.textContent=trade.time+' · '+trade.side.toUpperCase()+' · '+name(trade.mint)+(trade.failed?' · Fehlgeschlagen':'')+(trade.pnl===null?'':' · Netto '+Number(trade.pnl)/1e9+' SOL')+(trade.signature?' · '+trade.signature:'');
+      return row;
+    }));
+  } catch(error) {
+    get('status').textContent=error.message;
+    get('start').disabled=true;
+    get('check').disabled=true;
+    get('stop').disabled=false;
+  } finally {inFlight=false;}
+}
+get('start').onclick=()=>state('start');
+get('stop').onclick=()=>state('stop');
+get('check').onclick=()=>{
+  get('check').disabled=true;
+  get('check-time').textContent='Prüfung läuft …';
+  void state('check');
+};
+state();
+setInterval(state,5000);
+</script>
+<style>#update-dialog{border:1px solid #d5aaff70;border-radius:22px;padding:24px;color:#faf3ff;background:#392054;max-width:min(360px,calc(100vw - 32px));box-shadow:0 12px 50px #17052690}#update-dialog::backdrop{background:#160b27a0;backdrop-filter:blur(8px)}#update-dialog a{color:#f0d7ff}#update-dialog form{margin-top:12px}</style>
+<dialog id="update-dialog" aria-labelledby="update-heading"><h2 id="update-heading">Update verfügbar</h2><p id="update-version"></p><a id="update-link" target="_blank" rel="noopener noreferrer">GitHub-Release öffnen</a><form method="dialog"><button>Schließen</button></form></dialog>
+<script type="module" src="./update-ui.mjs"></script>
+</html>

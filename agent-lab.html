@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#23113e">
+<title>Memecoin Desk · Agenten-Labor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#faf5ff;background:radial-gradient(ellipse at top right,#633091,#23113e 70%) fixed;font:16px system-ui}main{max-width:760px;margin:auto;padding:20px 14px}a{color:#ead3ff}section,form{padding:16px;margin:12px 0;border-radius:22px;border:1px solid #f5d9ff55;background:#edd1ff1f}h2{font-size:18px}button,input,select{min-height:44px;font:inherit;border:1px solid #e5c4ff55;border-radius:12px;padding:8px;color:#fff;background:#30164e}button{background:#6940a0;cursor:pointer}button:disabled{opacity:.55}label{display:grid;gap:4px}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}p,small,li{line-height:1.55}small{color:#e2cdef}canvas{width:100%;height:auto;display:block}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px;border-bottom:1px solid #e5c4ff35}.table{overflow:auto}ul{padding-left:22px}
+</style>
+<main>
+<a href="./index.html">Zur Übersicht</a><h1>Agenten-Labor</h1>
+<form id="settings">
+<label>Perpetual-Markt<select id="coin"><option>BTC</option><option>ETH</option><option>SOL</option></select></label>
+<label>Einsatz je Position (%)<input id="exposure" type="number" min="1" max="100" value="20" required></label>
+<label>Gebühr je Seite (bps)<input id="fee" type="number" min="0" max="100" value="5" required></label>
+<label>Slippage je Seite (bps)<input id="slippage" type="number" min="0" max="500" value="10" required></label>
+<label>Funding-Szenario je Stunde (bps)<input id="funding" type="number" min="-10" max="10" step="0.1" value="0" required></label>
+<fieldset><legend>Filter vergleichen</legend><label style="display:block"><input id="momentum" type="checkbox" checked> Momentum</label><label style="display:block"><input id="volatility" type="checkbox" checked> Volatilität</label></fieldset>
+<button id="analyze">Markt und Regeln prüfen</button>
+<button id="news" type="button">X-Signale laden</button>
+</form>
+<p id="status" role="status"></p>
+<section><h2>Social- und News-Agent</h2><p id="social-status">X-Suche über den lokalen Server mit konfiguriertem API-Zugang.</p><ul id="social"></ul></section>
+<section><h2>Markt- und Berichtsagent</h2><p id="report">Lade Marktdaten für den letzten abgeschlossenen UTC-Tagesbericht.</p><small>Bericht auf Abruf. Arbeitsweise: Hyperliquid-Kerzen und regelbasierte Signale.</small></section>
+<section><h2>Strategie-Agent</h2>
+<div class="table"><table><thead><tr><th>Regeln</th><th>Training</th><th>Test</th><th>Drawdown Test</th><th>Trades Test</th></tr></thead><tbody id="results"></tbody></table></div>
+<label>Kurven im Testzeitraum<select id="variant" disabled></select></label>
+<p><small>Equity in USD</small></p><canvas id="equity" width="640" height="135" role="img" aria-label="Equity"></canvas>
+<p><small>Drawdown in Prozent</small></p><canvas id="drawdown" width="640" height="135" role="img" aria-label="Drawdown"></canvas>
+</section>
+<section><h2>Audit-Agent</h2><ul id="audit"></ul></section>
+<section><h2>Risiko-Agent</h2><p id="risk"></p><small>Long-only bis 1×. Funding ist ein konstantes Szenario. Liquidation und Orderbuch-Fills sind nicht modelliert.</small></section>
+<section><h2>SOL-Swap prüfen</h2><p id="review-signal"></p><ul id="review-reasons"></ul>
+<button id="review-open" disabled>Signal zur Swap-Ansicht mitnehmen</button>
+<p><small>Die Prüfung nutzt Hyperliquid-Perpetual-Daten. Der Jupiter-Dialog führt einen separaten Spot-Swap aus. Token und Betrag werden dort manuell gewählt.</small></p></section>
+<section><h2>Paper-Trading-Agent</h2><p id="paper">Warte auf Marktdaten.</p>
+<button id="arm" disabled>Paper-Sitzung starten</button> <button id="poll" disabled>Neue Kerzen prüfen</button>
+<p><button id="stop-paper" disabled>Sitzung beenden</button></p><ul id="paper-trades"></ul>
+<small>Die Sitzung wird in diesem Browser gespeichert. Sie prüft neue Kerzen automatisch, solange der Tab aktiv ist, und holt nach dem Öffnen verfügbare Kerzen nach.</small></section>
+</main>
+<script type="module" src="./agent-ui.mjs"></script>
+<style>#update-dialog{border:1px solid #d5aaff70;border-radius:22px;padding:24px;color:#faf3ff;background:#392054;max-width:min(360px,calc(100vw - 32px));box-shadow:0 12px 50px #17052690}#update-dialog::backdrop{background:#160b27a0;backdrop-filter:blur(8px)}#update-dialog a{color:#f0d7ff}#update-dialog form{margin-top:12px}</style>
+<dialog id="update-dialog" aria-labelledby="update-heading"><h2 id="update-heading">Update verfügbar</h2><p id="update-version"></p><a id="update-link" target="_blank" rel="noopener noreferrer">GitHub-Release öffnen</a><form method="dialog"><button>Schließen</button></form></dialog>
+<script type="module" src="./update-ui.mjs"></script>
+</html>

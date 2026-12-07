@@ -1,0 +1,9 @@
+node_modules/
+.env*
+spot-config.json
+*.mainnet-state.json
+*.paper-state.json
+market-reports/
+*wallet*.json
+*keypair*.json
+*.tmp

@@ -1,0 +1,14 @@
+{
+  "tokens": [],
+  "discovery": true,
+  "orderLamports": 10000000,
+  "dailyBuyLamports": 25000000,
+  "reserveLamports": 20000000,
+  "maxFeeLamports": 5000000,
+  "slippageBps": 50,
+  "maxImpactPct": 1,
+  "maxSwapFeeBps": 50,
+  "entryPct": 3,
+  "stopPct": 8,
+  "takePct": 12
+}
