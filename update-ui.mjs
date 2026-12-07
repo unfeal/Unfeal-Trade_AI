@@ -40,8 +40,11 @@ async function checkUpdate(manual=false) {
     get('update-version').textContent='Version '+update.version+' ist verfügbar. Installiert ist '+installedVersion+'.';
     get('update-link').href=update.url;
     const download=get('update-download');
-    const expected=update.url.replace('/releases/tag/','/releases/download/')+'/memecoin-desk-mobile.zip';
-    download.hidden=update.download!==expected;
+    const isAndroid=location.hostname==='appassets.androidplatform.net';
+    const filename=isAndroid?'unfeal-trading-ai.apk':'memecoin-desk-mobile.zip';
+    const expected=update.url.replace('/releases/tag/','/releases/download/')+'/'+filename;
+    download.textContent=isAndroid?'APK herunterladen':'App-Dateien herunterladen';
+    download.hidden=(isAndroid?update.apk:update.download)!==expected;
     if (!download.hidden) download.href=expected;
     status.textContent='';
     dialog.showModal();

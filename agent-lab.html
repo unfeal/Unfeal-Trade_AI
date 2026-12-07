@@ -2,13 +2,28 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#23113e">
-<title>Memecoin Desk · Agenten-Labor</title>
+<meta name="theme-color" content="#0c0a12">
+<title>UNFEAL Trading AI · Agenten-Labor</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#faf5ff;background:radial-gradient(ellipse at top right,#633091,#23113e 70%) fixed;font:16px system-ui}main{max-width:760px;margin:auto;padding:20px 14px}a{color:#ead3ff}section,form{padding:16px;margin:12px 0;border-radius:22px;border:1px solid #f5d9ff55;background:#edd1ff1f}h2{font-size:18px}button,input,select{min-height:44px;font:inherit;border:1px solid #e5c4ff55;border-radius:12px;padding:8px;color:#fff;background:#30164e}button{background:#6940a0;cursor:pointer}button:disabled{opacity:.55}label{display:grid;gap:4px}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}p,small,li{line-height:1.55}small{color:#e2cdef}canvas{width:100%;height:auto;display:block}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px;border-bottom:1px solid #e5c4ff35}.table{overflow:auto}ul{padding-left:22px}
 </style>
+<link rel="stylesheet" href="./unfeal-theme.css">
+<meta name="color-scheme" content="dark">
+<body data-view="lab">
+<header class="app-header">
+  <div class="app-bar">
+    <a class="brand" href="./index.html"><img src="./icon-192.png" width="43" height="43" alt=""><span>UNFEAL Trading AI</span></a>
+    <nav class="app-nav" aria-label="Ansichten" style="--page-index: 1">
+      <span class="app-nav-marker" aria-hidden="true"></span>
+      <a href="./index.html">Paper</a>
+      <a href="./agent-lab.html" aria-current="page">Agenten-Labor</a>
+      <a href="./live.html">Live-Trading</a>
+      <a href="./spot.html">Spot-Bot</a>
+    </nav>
+  </div>
+</header>
 <main>
-<a href="./index.html">Zur Übersicht</a><h1>Agenten-Labor</h1>
+<header class="page-heading"><h1>Agenten-Labor</h1></header>
 <form id="settings">
 <label>Perpetual-Markt<select id="coin"><option>BTC</option><option>ETH</option><option>SOL</option></select></label>
 <label>Einsatz je Position (%)<input id="exposure" type="number" min="1" max="100" value="20" required></label>

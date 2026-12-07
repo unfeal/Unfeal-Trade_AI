@@ -1,1 +1,21 @@
-{"name": "Memecoin Desk", "short_name": "Meme Desk", "start_url": "./index.html", "scope": "./", "display": "standalone", "theme_color": "#23113e", "background_color": "#23113e", "icons": [{"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "name": "UNFEAL Trading AI",
+  "short_name": "UNFEAL Trading",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0c0a12",
+  "background_color": "#0c0a12",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

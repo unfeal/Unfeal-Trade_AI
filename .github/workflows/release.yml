@@ -1,4 +1,4 @@
-name: Publish Memecoin Desk
+name: Publish UNFEAL Trading AI
 on:
   push:
     branches: [main]
@@ -24,4 +24,11 @@ jobs:
             exit 0
           fi
           git archive --format=zip --output=memecoin-desk-mobile.zip HEAD
-          gh release create "$tag" memecoin-desk-mobile.zip --target "$GITHUB_SHA" --title "Memecoin Desk $version" --generate-notes
+          assets=(memecoin-desk-mobile.zip)
+          apk="android/releases/$tag/unfeal-trading-ai.apk"
+          if [[ -f "$apk" ]]; then
+            apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+            "$apksigner" verify --verbose "$apk"
+            assets+=("$apk")
+          fi
+          gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "UNFEAL Trading AI $version" --generate-notes

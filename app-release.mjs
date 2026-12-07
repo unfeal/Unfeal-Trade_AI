@@ -1,4 +1,4 @@
-export const installedVersion='1.0.1';
+export const installedVersion='1.1.0';
 export const defaultRepository='unfeal/Unfeal-Trade_AI';
 
 export function newerVersion(tag, installed=installedVersion) {
@@ -14,5 +14,7 @@ export function latestUpdate(release, repo) {
   const url='https://github.com/'+repo+'/releases/tag/'+encodeURIComponent(release.tag_name);
   const assetUrl='https://github.com/'+repo+'/releases/download/'+encodeURIComponent(release.tag_name)+'/memecoin-desk-mobile.zip';
   const download=Array.isArray(release.assets) && release.assets.some(asset=>asset?.browser_download_url===assetUrl) ? assetUrl : null;
-  return {version:release.tag_name.replace(/^v/,''),url,download};
+  const apkUrl=url.replace('/releases/tag/','/releases/download/')+'/unfeal-trading-ai.apk';
+  const apk=Array.isArray(release.assets) && release.assets.some(asset=>asset?.browser_download_url===apkUrl) ? apkUrl : null;
+  return {version:release.tag_name.replace(/^v/,''),url,download,apk};
 }

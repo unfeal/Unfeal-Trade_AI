@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - android/memecoin-desk.apk
+      - android/releases/**/unfeal-trading-ai.apk
       - .github/workflows/android-smoke-test.yml
   workflow_dispatch:
 permissions:
@@ -11,38 +11,65 @@ permissions:
 jobs:
   smoke-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
-      - name: Verify the Android package signature
+      - name: Verify the Android package
         run: |
           set -euo pipefail
+          version=$(node --input-type=module -e "import {installedVersion} from './app-release.mjs'; console.log(installedVersion)")
+          apk="android/releases/v$version/unfeal-trading-ai.apk"
+          echo "APK_PATH=$apk" >> "$GITHUB_ENV"
           apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
-          "$apksigner" verify --verbose android/memecoin-desk.apk
-      - name: Launch Android 14 and open the paper demo
+          "$apksigner" verify --verbose "$apk"
+          badging=$("$(dirname "$apksigner")/aapt2" dump badging "$apk")
+          printf '%s\n' "$badging"
+          grep -Fq "application-label:'UNFEAL Trading AI'" <<< "$badging"
+          grep -Fq 'res/drawable-nodpi/unfeal_icon.png' <<< "$badging"
+      - name: Prepare the Android 14 emulator
         run: |
           set -euo pipefail
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/unfeal-avd"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/unfeal-android"
+          mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
           image='system-images;android-34;google_apis;x86_64'
           sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
-          tool_dir=$(dirname "$sdkmanager")
+          timeout 180 "$sdkmanager" --install 'emulator' "$image"
+          avd="$ANDROID_AVD_HOME/unfeal-smoke.avd"
+          printf 'no\n' | "$(dirname "$sdkmanager")/avdmanager" create avd --force --name unfeal-smoke --package "$image" --path "$avd"
+          test -s "$avd/config.ini"
+          if [[ ! -s "$ANDROID_AVD_HOME/unfeal-smoke.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$avd" > "$ANDROID_AVD_HOME/unfeal-smoke.ini"
+          fi
+          test "$("$ANDROID_HOME/emulator/emulator" -list-avds)" = unfeal-smoke
+      - name: Install, launch, and check the paper demo
+        run: |
+          set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          "$sdkmanager" --install 'emulator' "$image"
-          echo no | "$tool_dir/avdmanager" create avd --name memecoin-smoke --package "$image"
-          "$ANDROID_HOME/emulator/emulator" -avd memecoin-smoke -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'tail -60 "$RUNNER_TEMP/emulator.log"; adb logcat -d -s AndroidRuntime:E; adb emu kill || true' EXIT
-          timeout 300 bash -c 'adb wait-for-device; until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          "$ANDROID_HOME/emulator/emulator" -avd unfeal-smoke -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'tail -45 "$RUNNER_TEMP/emulator.log" || true; timeout 8 adb logcat -d -s AndroidRuntime:E || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          for ((attempt=0; attempt<75; attempt++)); do
+            kill -0 "$emulator_pid"
+            if [[ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r" || true)" == 1 ]]; then
+              break
+            fi
+            sleep 2
+          done
+          test "$(timeout 5 adb shell getprop sys.boot_completed | tr -d "\r")" = 1
           adb shell input keyevent 82
-          adb install android/memecoin-desk.apk
-          adb shell am start -W -n com.unfeal.memecoindesk/.MainActivity
+          timeout 45 adb install "$APK_PATH"
+          timeout 30 adb shell am start -W -n com.unfeal.memecoindesk/.MainActivity
           for attempt in 1 2 3 4 5; do
             adb shell pidof com.unfeal.memecoindesk
-            if adb shell uiautomator dump /sdcard/window.xml && adb shell cat /sdcard/window.xml | grep -q 'Automatik starten'; then
+            if timeout 12 adb shell uiautomator dump /sdcard/window.xml && adb shell cat /sdcard/window.xml | grep -q 'Automatik starten'; then
               echo 'Paper demo rendered in Android WebView.'
               exit 0
             fi
             sleep 2
           done
-          echo 'Paper demo control is absent from the Android view.'
           adb shell cat /sdcard/window.xml || true
           exit 1

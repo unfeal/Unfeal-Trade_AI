@@ -1,6 +1,10 @@
-# Memecoin Desk
+# UNFEAL Trading AI
 
 Mobile Web-App für Solana-Paper-Trading und regelbasierte Marktanalyse. Enthält einen separat konfigurierbaren Spot-Bot für Jupiter.
+
+## Android
+
+Die signierte APK steht im aktuellen GitHub-Release. Die Paper-Demo startet direkt. Serverfunktionen stehen in der parallel veröffentlichten Web-Version mit laufendem Node.js-Backend zur Verfügung.
 
 ## Start
 

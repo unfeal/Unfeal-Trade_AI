@@ -2,10 +2,10 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#23113e">
+<meta name="theme-color" content="#0c0a12">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>Memecoin Desk</title>
+<title>UNFEAL Trading AI</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#23113e;color:#261a33;font:16px system-ui}main{max-width:640px;margin:auto;padding:20px 14px max(24px,env(safe-area-inset-bottom))}header,.actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:23px;margin:0}h2{font-size:17px;margin:0 0 12px}section{background:#fff;border:1px solid #e0d7e9;border-radius:20px;padding:17px;margin:12px 0}#mode{font-size:12px;color:#47216f;background:#ece0fa;padding:6px 10px;border-radius:20px}small,dt{color:#60516e}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#metrics>div:first-child{grid-column:span 2}#metrics>div:first-child dd{font-size:clamp(38px,11vw,62px);letter-spacing:-.06em}dd{font-weight:750;margin:3px 0;font-variant-numeric:tabular-nums}button,input{font:inherit;min-height:44px;border-radius:10px}button{border:0;background:#492479;color:#fff;padding:8px 12px;cursor:pointer}button:disabled{opacity:.5}#step{background:#fff;color:#492479;border:1px solid #cdb8e1}input{display:block;width:100%;margin-top:4px;padding:6px;border:1px solid #b9a7cb}ol,ul{margin:0 0 10px;padding-left:22px}li{padding:9px 0;border-bottom:1px solid #eee7f5;overflow-wrap:anywhere}#stages li::marker{font-weight:bold;color:#653493}canvas{display:block;width:100%;height:auto}#tick{font-variant-numeric:tabular-nums}#active-risk{font-size:14px}</style><style>
 body{color:#faf5ff;background:radial-gradient(ellipse at 86% 6%,#6b3299,transparent 52%),radial-gradient(ellipse at 0% 40%,#4b2680,transparent 63%),#23113e;background-attachment:fixed;min-height:100vh}
 main{padding-top:26px}header{margin-bottom:20px}h1{font-size:clamp(23px,6vw,32px);letter-spacing:-.045em}h2{font-size:16px;letter-spacing:-.02em}
@@ -31,8 +31,23 @@ h2:has(.pill){display:flex;align-items:center;justify-content:space-between}summ
 .profit-bar{display:flex;height:12px;background:#1a0c36a0;border-radius:12px;overflow:hidden;margin:12px 0}.profit-bar span{height:100%;display:block}
 #agent-breakdown,#completed{list-style:none;padding:0}#agent-breakdown li,#completed li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}#agent-breakdown i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.trade-detail{color:#e2cdef;display:block;margin-top:3px}#log{max-height:240px;overflow:auto}
 </style>
+<link rel="stylesheet" href="./unfeal-theme.css">
+<meta name="color-scheme" content="dark">
+<body data-view="paper">
+<header class="app-header">
+  <div class="app-bar">
+    <a class="brand" href="./index.html"><img src="./icon-192.png" width="43" height="43" alt=""><span>UNFEAL Trading AI</span></a>
+    <nav class="app-nav" aria-label="Ansichten" style="--page-index: 0">
+      <span class="app-nav-marker" aria-hidden="true"></span>
+      <a href="./index.html" aria-current="page">Paper</a>
+      <a href="./agent-lab.html">Agenten-Labor</a>
+      <a href="./live.html">Live-Trading</a>
+      <a href="./spot.html">Spot-Bot</a>
+    </nav>
+  </div>
+</header>
 <main>
-<header><h1>Memecoin Desk</h1><span id="mode">Paper · Demo</span><a class="pill" style="color:white" href="./live.html">Live-Trading</a><a class="pill" style="color:white" href="./agent-lab.html">Agenten-Labor</a><a class="pill" style="color:white" href="./spot.html">Spot-Bot</a></header>
+<header class="page-heading"><h1>Paper-Trading</h1><span id="mode">Simulation</span></header>
 <div id="ticker" aria-label="Simulierte Token"></div><div class="actions controls"><div><button id="step">Nächster Tick</button> <button id="run" aria-pressed="false">Automatik starten</button></div><small id="tick"></small></div>
 <section class="balance-card" aria-label="Portfolio">
 <div class="balance-art" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -224,4 +239,5 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <style>.update-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0;font-size:13px}.update-footer button{font-size:13px}#update-status{flex-basis:100%}#update-download:not([hidden]){display:inline-block;margin:0 12px 12px 0;font-weight:700}#update-dialog{border:1px solid #d5aaff70;border-radius:22px;padding:24px;color:#faf3ff;background:#392054;max-width:min(360px,calc(100vw - 32px));box-shadow:0 12px 50px #17052690}#update-dialog::backdrop{background:#160b27a0;backdrop-filter:blur(8px)}#update-dialog a{color:#f0d7ff}#update-dialog form{margin-top:12px}</style>
 <dialog id="update-dialog" aria-labelledby="update-heading"><h2 id="update-heading">Update verfügbar</h2><p id="update-version"></p><a id="update-download" target="_blank" rel="noopener noreferrer" hidden>App-ZIP herunterladen</a><a id="update-link" target="_blank" rel="noopener noreferrer">GitHub-Release öffnen</a><form method="dialog"><button>Schließen</button></form></dialog>
 <script type="module" src="./update-ui.mjs"></script>
+<script type="module" src="./unfeal-motion.mjs"></script>
 </html>
