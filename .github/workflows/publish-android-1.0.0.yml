@@ -1,0 +1,29 @@
+name: Attach Android APK to v1.0.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - android/memecoin-desk.apk
+      - .github/workflows/publish-android-1.0.0.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: memecoin-desk-android-1.0.0
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and attach the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          expected=e9a8748e7454e672198afdb3d7ed455d3d2fbf4ae43698564e5234df5cb26b7c
+          printf '%s  %s\n' "$expected" android/memecoin-desk.apk | sha256sum --check
+          existing=$(gh release view v1.0.0 --json assets --jq '.assets[] | select(.name == "memecoin-desk.apk") | .digest')
+          if [[ -z "$existing" ]]; then
+            gh release upload v1.0.0 android/memecoin-desk.apk
+          else
+            test "$existing" = "sha256:$expected"
+          fi
