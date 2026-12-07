@@ -1,7 +1,7 @@
 {
   "name": "UNFEAL Trading AI",
   "short_name": "UNFEAL Trading",
-  "start_url": "./index.html",
+  "start_url": "./live.html",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#0c0a12",
@@ -17,5 +17,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "./index.html"
 }

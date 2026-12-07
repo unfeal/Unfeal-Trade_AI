@@ -4,7 +4,7 @@ Mobile Web-App für Solana-Paper-Trading und regelbasierte Marktanalyse. Enthäl
 
 ## Android
 
-Die signierte APK steht im aktuellen GitHub-Release. Die Paper-Demo startet direkt. Serverfunktionen stehen in der parallel veröffentlichten Web-Version mit laufendem Node.js-Backend zur Verfügung.
+Die signierte APK steht im aktuellen GitHub-Release. Die App startet direkt im Live-Trading. Die Paper-Demo öffnet sich über den Tab **Paper**. Serverfunktionen stehen in der parallel veröffentlichten Web-Version mit laufendem Node.js-Backend zur Verfügung.
 
 ## Start
 

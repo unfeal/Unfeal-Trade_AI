@@ -45,7 +45,7 @@ jobs:
             printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$avd" > "$ANDROID_AVD_HOME/unfeal-smoke.ini"
           fi
           test "$("$ANDROID_HOME/emulator/emulator" -list-avds)" = unfeal-smoke
-      - name: Install, launch, and check the paper demo
+      - name: Install and verify Live-Trading at startup
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
@@ -65,8 +65,8 @@ jobs:
           timeout 30 adb shell am start -W -n com.unfeal.memecoindesk/.MainActivity
           for attempt in 1 2 3 4 5; do
             adb shell pidof com.unfeal.memecoindesk
-            if timeout 12 adb shell uiautomator dump /sdcard/window.xml && adb shell cat /sdcard/window.xml | grep -q 'Automatik starten'; then
-              echo 'Paper demo rendered in Android WebView.'
+            if timeout 12 adb shell uiautomator dump /sdcard/window.xml && adb shell cat /sdcard/window.xml > "$RUNNER_TEMP/launch.xml" && grep -Fq 'Swap in Phantom' "$RUNNER_TEMP/launch.xml"; then
+              echo 'Live-Trading and its Phantom button rendered at startup.'
               exit 0
             fi
             sleep 2

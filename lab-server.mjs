@@ -34,7 +34,7 @@ const assets = new Map([
   ['agent-ui.mjs','text/javascript'],['agent-lab.mjs','text/javascript'],['trade-review.mjs','text/javascript'],
   ['agent-reports.mjs','text/javascript'],
   ['coin-scanner.mjs','text/javascript'],['coin-scanner-ui.mjs','text/javascript'],
-  ['phantom-swap.mjs','text/javascript'],['unfeal-theme.css','text/css'],['unfeal-motion.mjs','text/javascript'],
+  ['phantom-swap.mjs','text/javascript'],['unfeal-theme.css','text/css'],['live-trading.css','text/css'],['unfeal-motion.mjs','text/javascript'],
   ['app-release.mjs','text/javascript'],['update-ui.mjs','text/javascript'],
   ['sw.js','text/javascript'],['manifest.webmanifest','application/manifest+json'],
   ['icon-192.png','image/png'],['icon-512.png','image/png']
@@ -148,7 +148,7 @@ const server=createServer(async (req,res)=>{
     const {status,posts}=await xPosts(coin);
     return send(status,'application/json',JSON.stringify(posts));
   }
-  const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
+  const file=url.pathname==='/'?'live.html':url.pathname.slice(1);
   if (!assets.has(file)) return send(404,'text/plain','Not found');
   try {
     send(200,assets.get(file),await readFile(new URL('./'+file,import.meta.url)));

@@ -56,6 +56,7 @@ function render(snapshot) {
     prepare.onclick = () => {
       get('sell-mint').value = solMint;
       get('buy-mint').value = coin.address;
+      get('buy-mint').dispatchEvent(new Event('input',{bubbles:true}));
       get('buy-mint').focus();
     };
     actions.append(track,prepare);

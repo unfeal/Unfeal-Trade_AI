@@ -1,5 +1,5 @@
-const cacheName = 'unfeal-trading-ai-v17';
-const assets = ['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./unfeal-theme.css','./unfeal-motion.mjs'];
+const cacheName = 'unfeal-trading-ai-v18';
+const assets = ['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./unfeal-theme.css','./live-trading.css','./unfeal-motion.mjs'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
 });
