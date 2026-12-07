@@ -24,8 +24,11 @@ jobs:
           set -euo pipefail
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           image='system-images;android-34;google_apis;x86_64'
-          sdkmanager --install 'emulator' "$image"
-          echo no | avdmanager create avd --name memecoin-smoke --package "$image"
+          sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+          tool_dir=$(dirname "$sdkmanager")
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          "$sdkmanager" --install 'emulator' "$image"
+          echo no | "$tool_dir/avdmanager" create avd --name memecoin-smoke --package "$image"
           "$ANDROID_HOME/emulator/emulator" -avd memecoin-smoke -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'tail -60 "$RUNNER_TEMP/emulator.log"; adb logcat -d -s AndroidRuntime:E; adb emu kill || true' EXIT
           timeout 300 bash -c 'adb wait-for-device; until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
