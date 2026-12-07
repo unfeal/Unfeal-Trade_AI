@@ -10,6 +10,18 @@
   gap: 8px 12px;
   margin-bottom: 14px;
 }
+.trade-update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: .79rem;
+}
+.trade-update button { font-size: inherit; }
+.trade-update #update-status:not(:empty) { flex-basis: 100%; }
 .network-label {
   display: inline-flex;
   align-items: center;

@@ -27,6 +27,11 @@
   <h1>Live-Trading</h1>
   <span class="network-label">Solana Mainnet</span>
 </header>
+<div class="trade-update">
+  <span id="app-version"></span>
+  <button id="update-check" type="button">Nach Updates suchen</button>
+  <span id="update-status" role="status"></span>
+</div>
 <section class="trade-ticket" aria-labelledby="swap-heading">
   <h2 id="swap-heading">Token tauschen</h2>
   <p id="review-context" hidden></p>
@@ -63,7 +68,6 @@
   <p id="scanner-status" role="status">Scanner wird geladen …</p>
   <ul id="scanner-results"></ul>
 </section>
-<footer class="update-footer"><span id="app-version"></span> <button id="update-check" type="button">Nach Updates suchen</button><span id="update-status" role="status"></span></footer>
 </main>
 <script type="module">
 import {currentReview,reviewKey} from './trade-review.mjs';
