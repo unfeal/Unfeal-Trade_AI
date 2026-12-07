@@ -22,4 +22,4 @@ Wallet-Dateien, API-Schlüssel, persönliche Konfiguration und Handelszustand ge
 
 ## Veröffentlichung
 
-Der GitHub-Workflow veröffentlicht eine neue stabile Version, sobald die Versionsnummer in app-release.mjs auf main erhöht wird.
+Für jedes App-Update die Versionsnummer in `app-release.mjs` erhöhen und die dazugehörige signierte APK unter `android/releases/v<VERSION>/unfeal-trading-ai.apk` ablegen. Der Workflow erstellt auf `main` daraus einen neuen GitHub-Release mit APK und Web-ZIP. Die APK-Signatur und die Versionsnummer werden vor der Veröffentlichung geprüft. Bestehende Releases bleiben erhalten.

@@ -2,8 +2,10 @@ import {createServer} from 'node:http';
 import {readFile, mkdir, writeFile, rename} from 'node:fs/promises';
 import {market} from './agent-lab.mjs';
 import {createSpotWorker} from './spot-worker.mjs';
+import {createScanner} from './scanner-server.mjs';
 import {defaultRepository,installedVersion,latestUpdate} from './app-release.mjs';
 const spot=await createSpotWorker();
+const scanner=createScanner();
 const releaseRepository=process.env.MEME_DESK_GITHUB_REPO??defaultRepository;
 if (!/^[\w.-]+\/[\w.-]+$/.test(releaseRepository)) throw Error('Ungültiges GitHub-Repository.');
 let updateCache, updateExpires=0, updateRequest;
@@ -29,6 +31,8 @@ async function checkRelease() {
 const assets = new Map([
   ['index.html','text/html'],['live.html','text/html'],['agent-lab.html','text/html'],['spot.html','text/html'],
   ['agent-ui.mjs','text/javascript'],['agent-lab.mjs','text/javascript'],['trade-review.mjs','text/javascript'],
+  ['coin-scanner.mjs','text/javascript'],['coin-scanner-ui.mjs','text/javascript'],
+  ['phantom-swap.mjs','text/javascript'],['unfeal-theme.css','text/css'],['unfeal-motion.mjs','text/javascript'],
   ['app-release.mjs','text/javascript'],['update-ui.mjs','text/javascript'],
   ['sw.js','text/javascript'],['manifest.webmanifest','application/manifest+json'],
   ['icon-192.png','image/png'],['icon-512.png','image/png']
@@ -80,6 +84,14 @@ const server=createServer(async (req,res)=>{
     return send(200,'application/json',JSON.stringify(spot.status()));
   }
   if (req.method!=='GET') return send(405,'text/plain','Method not allowed');
+  if (url.pathname==='/api/scanner') {
+    if (!['127.0.0.1:8787','localhost:8787'].includes(req.headers.host) || req.headers['sec-fetch-site']==='cross-site') return send(403,'text/plain','Forbidden');
+    const watch=url.searchParams.get('watch')??'';
+    if (watch.length>449) return send(400,'text/plain','Watchlist too long');
+    const snapshot=await scanner.status(watch.split(','));
+    if (!snapshot) return send(503,'text/plain','Market scan unavailable');
+    return send(200,'application/json',JSON.stringify(snapshot));
+  }
   if (url.pathname==='/api/update') {
     try {return send(200,'application/json',JSON.stringify({installedVersion,update:await checkRelease()}));}
     catch {return send(503,'text/plain','GitHub momentan nicht erreichbar');}

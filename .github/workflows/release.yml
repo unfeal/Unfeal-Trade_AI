@@ -26,9 +26,16 @@ jobs:
           git archive --format=zip --output=memecoin-desk-mobile.zip HEAD
           assets=(memecoin-desk-mobile.zip)
           apk="android/releases/$tag/unfeal-trading-ai.apk"
-          if [[ -f "$apk" ]]; then
-            apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
-            "$apksigner" verify --verbose "$apk"
-            assets+=("$apk")
+          if [[ ! -s "$apk" ]]; then
+            echo "::error::Signed APK for $tag is missing at $apk"
+            exit 1
           fi
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --verbose "$apk"
+          badging=$("$(dirname "$apksigner")/aapt2" dump badging "$apk")
+          if ! grep -Fq "versionName='$version'" <<< "$badging"; then
+            echo "::error::The APK versionName does not match $tag"
+            exit 1
+          fi
+          assets+=("$apk")
           gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "UNFEAL Trading AI $version" --generate-notes
