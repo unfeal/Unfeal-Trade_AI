@@ -14,6 +14,19 @@
   --gutter: clamp(14px, 3.8vw, 36px);
   --width: 1110px;
 }
+.update-notes {
+  max-height: 36vh;
+  overflow: auto;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #6c4a8d;
+  border-radius: 10px;
+  background: #1b1229;
+  overflow-wrap: anywhere;
+}
+.update-notes h3 { margin: 0 0 6px; font-size: .88rem; }
+.update-notes ul { margin: 0; padding-inline-start: 18px; font-size: .82rem; }
+.update-notes li + li { margin-top: 5px; }
 * { box-sizing: border-box; }
 html { background: var(--canvas); }
 body {

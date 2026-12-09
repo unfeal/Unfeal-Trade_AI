@@ -1,4 +1,4 @@
-export const installedVersion='1.5.1';
+export const installedVersion='1.5.2';
 export const defaultRepository='unfeal/Unfeal-Trade_AI';
 
 export function newerVersion(tag, installed=installedVersion) {
@@ -9,12 +9,22 @@ export function newerVersion(tag, installed=installedVersion) {
   return different>=0 && candidate[different]>current[different];
 }
 
+export function updateNotes(body) {
+  if (typeof body !== 'string') return [];
+  const section=body.slice(0,12000).match(/^## In dieser Version[ \t]*\r?\n([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/m)?.[1];
+  if (!section) return [];
+  return section.split(/\r?\n/).flatMap(line=>{
+    const item=line.match(/^[ \t]*[-*][ \t]+(.+?)\s*$/)?.[1];
+    return item ? [item.slice(0,180)] : [];
+  }).slice(0,4);
+}
+
 export function latestUpdate(release, repo) {
-  if (release.draft || release.prerelease || !newerVersion(release.tag_name)) return null;
+  if (!release || typeof release.tag_name!=='string' || release.draft || release.prerelease || !newerVersion(release.tag_name)) return null;
   const url='https://github.com/'+repo+'/releases/tag/'+encodeURIComponent(release.tag_name);
   const assetUrl='https://github.com/'+repo+'/releases/download/'+encodeURIComponent(release.tag_name)+'/memecoin-desk-mobile.zip';
   const download=Array.isArray(release.assets) && release.assets.some(asset=>asset?.browser_download_url===assetUrl) ? assetUrl : null;
   const apkUrl=url.replace('/releases/tag/','/releases/download/')+'/unfeal-trading-ai.apk';
   const apk=Array.isArray(release.assets) && release.assets.some(asset=>asset?.browser_download_url===apkUrl) ? apkUrl : null;
-  return {version:release.tag_name.replace(/^v/,''),url,download,apk};
+  return {version:release.tag_name.replace(/^v/,''),url,download,apk,notes:updateNotes(release.body)};
 }

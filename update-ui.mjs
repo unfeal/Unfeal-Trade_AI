@@ -6,6 +6,14 @@ const status=get('update-status');
 const dialog=get('update-dialog');
 const download=get('update-download');
 const releaseLink=get('update-link');
+const notes=document.createElement('section');
+notes.className='update-notes';
+notes.hidden=true;
+const notesTitle=document.createElement('h3');
+notesTitle.textContent='In dieser Version';
+const notesList=document.createElement('ul');
+notes.append(notesTitle,notesList);
+get('update-version').after(notes);
 const isAndroid=location.hostname==='appassets.androidplatform.net';
 const interval=15*60000;
 const dismissalKey='memecoin-update-dismissed';
@@ -52,6 +60,13 @@ async function checkUpdate(manual=false) {
     if ((!manual && dismissed===update.version) || dialog.open) return;
     shownVersion=update.version;
     get('update-version').textContent='Version '+update.version+' ist verfügbar. Installiert ist '+installedVersion+'.';
+    const summary=Array.isArray(update.notes) ? update.notes.filter(item=>typeof item==='string' && item.trim()).slice(0,4) : [];
+    notesList.replaceChildren(...summary.map(item=>{
+      const line=document.createElement('li');
+      line.textContent=item.trim().slice(0,180);
+      return line;
+    }));
+    notes.hidden=summary.length===0;
     releaseLink.href=update.url;
     const filename=isAndroid?'unfeal-trading-ai.apk':'memecoin-desk-mobile.zip';
     const expected=update.url.replace('/releases/tag/','/releases/download/')+'/'+filename;

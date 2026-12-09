@@ -38,4 +38,9 @@ jobs:
             exit 1
           fi
           assets+=("$apk")
-          gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "UNFEAL Trading AI $version" --generate-notes
+          notes=(--generate-notes)
+          if [[ -f RELEASE-NOTES.md && "$(head -n 1 RELEASE-NOTES.md)" == "# $tag" ]]; then
+            tail -n +2 RELEASE-NOTES.md > "$RUNNER_TEMP/unfeal-release-notes.md"
+            notes=(--notes-file "$RUNNER_TEMP/unfeal-release-notes.md")
+          fi
+          gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "UNFEAL Trading AI $version" "${notes[@]}"
