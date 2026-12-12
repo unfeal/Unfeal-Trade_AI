@@ -1,0 +1,48 @@
+# Update-Log
+
+Veröffentlichte Versionen von UNFEAL Trading AI, neueste zuerst.
+
+## [v1.6.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.6.0) · 2026-12-12
+
+- Paper-Trading läuft im Node.js-Server weiter, wenn der Browser geschlossen ist. Aktive Sitzungen werden nach einem Serverneustart fortgesetzt.
+- Die Agenten-Übersicht zeigt Strategie, Scanner, X, Audit und Risiko mit Datenstand und abweichenden Signalen.
+
+## [v1.5.2](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.5.2) · 2026-12-09
+
+- Update-Popups zeigen die wichtigsten Änderungen der angebotenen Version direkt über dem Download.
+
+## [v1.5.1](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.5.1) · 2026-12-07
+
+- Die Android-App prüft GitHub direkt und startet nach Wiederherstellung der Internetverbindung einen neuen Versuch.
+- Installierte Version und Button zur Update-Suche stehen oben in der Live-Trading-Ansicht.
+
+## [v1.5.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.5.0) · 2026-12-07
+
+- Live-Trading öffnet sich beim Start der Android-App und ist der erste Tab.
+- Das Swap-Formular wurde neu gestaltet. Der Phantom-Button steht über dem Coin-Scanner, und die Swap-Richtung lässt sich umkehren.
+
+## [v1.4.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.4.0) · 2026-12-07
+
+- Das Agenten-Labor für BTC, ETH und SOL vergleicht Strategien mit getrennten Trainings-, Validierungs- und Testzeiträumen auf Hyperliquid-Daten.
+- Audit und Risikoanalyse prüfen Hinweise auf Look-ahead-Bias und Overfitting sowie Drawdown, Hebel, Gebühren, Slippage und Funding.
+- X-Signale lassen sich mit Kursbewegungen vergleichen. Dazu kamen tägliche UTC-Berichte und gespeicherte Paper-Sitzungen.
+
+## [v1.3.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.3.0) · 2026-12-07
+
+- Der neue Solana-Coin-Scanner bewertet unter anderem Liquidität, Volumen und Kursbewegung. Er enthält eine Watchlist und übernimmt gewählte Coins ins Swap-Formular.
+- Der Server kann im Hintergrund scannen und optional X-Erwähnungen ergänzen.
+- Live-Trading übergibt das ausgewählte Solana-Tokenpaar zur Prüfung und Bestätigung an Phantom.
+
+## [v1.1.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.1.0) · 2026-12-07
+
+- Memecoin Desk wurde zu UNFEAL Trading AI. Die Oberfläche erhielt ein violett-schwarzes Design, ein neues App-Icon und eine gemeinsame Navigation.
+- Animierte Tabwechsel und Bedienfeedback kamen hinzu. Die App berücksichtigt die Systemeinstellung für reduzierte Bewegung.
+
+## [v1.0.1](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.0.1) · 2026-12-07
+
+- Die Web-App erhielt einen manuellen Update-Check und einen direkten Download-Link im Update-Popup.
+
+## [v1.0.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.0.0) · 2026-12-07
+
+- Erster GitHub-Release von Memecoin Desk mit Web-ZIP und Update-Prüfung.
+- Die signierte Android-APK mit Paper-Demo wurde dem Release als Download hinzugefügt.

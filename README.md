@@ -16,6 +16,8 @@ Für Hyperliquid-Simulation, Strategie-Audit, Risiko, Tagesberichte und X-Beobac
 
 ## Updates
 
+Die Änderungen jeder veröffentlichten Version stehen im [Update-Log](CHANGELOG.md).
+
 Die App prüft beim Öffnen und bei aktiver Ansicht regelmäßig den neuesten stabilen GitHub-Release. Unter **Nach Updates suchen** lässt sich die Prüfung auch manuell anstoßen. Bei einer höheren Version öffnet die App ein Popup mit dem Release-Link und einem ZIP-Download, sofern die Datei zum Release gehört. Installation erfolgt durch Austausch der App-Dateien bei beendetem Server. Lokale Konfiguration, Bot-Wallet und Zustandsdateien bleiben erhalten.
 
 Das Standard-Repository lautet `unfeal/Unfeal-Trade_AI`. Beim lokalen Server lässt es sich über `MEME_DESK_GITHUB_REPO` ändern. Für ein privates Repository kann serverseitig `MEME_DESK_GITHUB_TOKEN` mit Leserecht für Repository-Inhalte gesetzt werden.
@@ -26,4 +28,4 @@ Wallet-Dateien, API-Schlüssel, persönliche Konfiguration und Handelszustand ge
 
 ## Veröffentlichung
 
-Für jedes App-Update die Versionsnummer in `app-release.mjs` erhöhen und die dazugehörige signierte APK unter `android/releases/v<VERSION>/unfeal-trading-ai.apk` ablegen. Der Workflow erstellt auf `main` daraus einen neuen GitHub-Release mit APK und Web-ZIP. Die APK-Signatur und die Versionsnummer werden vor der Veröffentlichung geprüft. Bestehende Releases bleiben erhalten.
+Für jedes App-Update die Versionsnummer in `app-release.mjs` erhöhen und die dazugehörige signierte APK unter `android/releases/v<VERSION>/unfeal-trading-ai.apk` ablegen. Außerdem im [Update-Log](CHANGELOG.md) einen Abschnitt `## [v<VERSION>](...)` mit mindestens einem Änderungspunkt ergänzen. Der Workflow erstellt auf `main` daraus einen neuen GitHub-Release mit APK, Web-ZIP und den Änderungspunkten dieser Version. Die APK-Signatur und die Versionsnummer werden vor der Veröffentlichung geprüft. Bestehende Releases bleiben erhalten.

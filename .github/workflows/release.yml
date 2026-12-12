@@ -2,7 +2,11 @@ name: Publish UNFEAL Trading AI
 on:
   push:
     branches: [main]
-    paths: [app-release.mjs]
+    paths:
+      - app-release.mjs
+      - CHANGELOG.md
+      - .github/scripts/release-notes.mjs
+      - .github/workflows/release.yml
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,6 +24,8 @@ jobs:
           version=$(node --input-type=module -e "import {installedVersion} from './app-release.mjs'; console.log(installedVersion)")
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
+          notes="$RUNNER_TEMP/unfeal-release-notes.md"
+          node .github/scripts/release-notes.mjs "$tag" > "$notes"
           if gh release view "$tag" >/dev/null 2>&1; then
             exit 0
           fi
@@ -38,9 +44,4 @@ jobs:
             exit 1
           fi
           assets+=("$apk")
-          notes=(--generate-notes)
-          if [[ -f RELEASE-NOTES.md && "$(head -n 1 RELEASE-NOTES.md)" == "# $tag" ]]; then
-            tail -n +2 RELEASE-NOTES.md > "$RUNNER_TEMP/unfeal-release-notes.md"
-            notes=(--notes-file "$RUNNER_TEMP/unfeal-release-notes.md")
-          fi
-          gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "UNFEAL Trading AI $version" "${notes[@]}"
+          gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "UNFEAL Trading AI $version" --notes-file "$notes"
