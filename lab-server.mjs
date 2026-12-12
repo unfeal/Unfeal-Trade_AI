@@ -5,6 +5,7 @@ import {dailyReport} from './agent-reports.mjs';
 import {createSpotWorker} from './spot-worker.mjs';
 import {createScanner} from './scanner-server.mjs';
 import {createPaper} from './paper-server.mjs';
+import {swapQuote} from './swap-quote.mjs';
 import {fileURLToPath} from 'node:url';
 const paper=await createPaper({file:fileURLToPath(new URL('./market-reports/paper-session.json',import.meta.url))})
   .catch(error=>{console.warn('Paper-Sitzung nicht verfügbar: '+error.message);return null;});
@@ -38,6 +39,7 @@ const assets = new Map([
   ['agent-ui.mjs','text/javascript'],['agent-lab.mjs','text/javascript'],['trade-review.mjs','text/javascript'],
   ['agent-reports.mjs','text/javascript'],
   ['live-signals.mjs','text/javascript'],
+  ['swap-quote.mjs','text/javascript'],['swap-quote-ui.mjs','text/javascript'],
   ['coin-scanner.mjs','text/javascript'],['coin-scanner-ui.mjs','text/javascript'],
   ['phantom-swap.mjs','text/javascript'],['unfeal-theme.css','text/css'],['live-trading.css','text/css'],['unfeal-motion.mjs','text/javascript'],
   ['app-release.mjs','text/javascript'],['update-ui.mjs','text/javascript'],
@@ -149,6 +151,14 @@ const server=createServer(async (req,res)=>{
     return send(200,'application/json',JSON.stringify(spot.status()));
   }
   if (req.method!=='GET') return send(405,'text/plain','Method not allowed');
+  if (url.pathname==='/api/quote') {
+    if (!['127.0.0.1:8787','localhost:8787'].includes(req.headers.host) || req.headers['sec-fetch-site']==='cross-site')
+      return send(403,'text/plain','Forbidden');
+    try {
+      const quote=await swapQuote(url.searchParams.get('inputMint'),url.searchParams.get('outputMint'),url.searchParams.get('amount'));
+      return send(200,'application/json',JSON.stringify(quote));
+    } catch(error){return send(400,'text/plain',error.message);}
+  }
   if (url.pathname==='/api/scanner') {
     if (!['127.0.0.1:8787','localhost:8787'].includes(req.headers.host) || req.headers['sec-fetch-site']==='cross-site') return send(403,'text/plain','Forbidden');
     const watch=url.searchParams.get('watch')??'';

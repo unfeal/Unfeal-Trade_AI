@@ -3,7 +3,7 @@ export const usdcMint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 
 const base58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
-function validMint(value) {
+export function validMint(value) {
   if (typeof value !== 'string' || value.length < 32 || value.length > 44) return false;
   let number = 0n;
   for (const char of value) {

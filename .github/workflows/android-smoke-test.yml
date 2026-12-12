@@ -103,3 +103,22 @@ jobs:
           assert.equal(x.status,503);
           console.log('Generated a daily SOL report from 24 live Hyperliquid candles. X correctly requires a credential.');
           NODE
+      - name: Check live Raydium preview
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {swapQuote} from './swap-quote.mjs';
+          import {solMint,usdcMint} from './phantom-swap.mjs';
+          const origin='https://appassets.androidplatform.net';
+          const request=async(url,options)=>{
+            const response=await fetch(url,{...options,headers:{Origin:origin}});
+            const allowed=response.headers.get('access-control-allow-origin');
+            assert.ok(allowed==='*'||allowed===origin,'Raydium did not allow the Android WebView origin');
+            return response;
+          };
+          const quote=await swapQuote(solMint,usdcMint,'0.01',{request});
+          assert.match(quote.expected,/ USDC$/);
+          assert.match(quote.minimum,/ USDC$/);
+          assert.equal(quote.slippageBps,50);
+          console.log('Read-only Raydium quote and Android origin verified.');
+          NODE

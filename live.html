@@ -48,11 +48,22 @@
       </div>
     </div>
     <div class="swap-presets"><button id="preset" type="button">SOL und USDC</button></div>
+    <div class="quote-controls">
+      <label for="quote-amount">Verkaufsbetrag<input id="quote-amount" inputmode="decimal" autocomplete="off" maxlength="40" placeholder="z. B. 0,1"></label>
+      <button id="quote-load" type="button">Angebot prüfen</button>
+    </div>
+    <p id="quote-status" role="status"></p>
+    <dl id="quote-detail" hidden>
+      <dt>Erwarteter Erhalt</dt><dd id="quote-expected"></dd>
+      <dt>Mindestbetrag bei 0,5 % Slippage</dt><dd id="quote-minimum"></dd>
+      <dt>Preisauswirkung</dt><dd id="quote-impact"></dd>
+      <dt>Pool-Gebühren laut Route</dt><dd id="quote-fees"></dd>
+    </dl>
     <div class="trade-submit">
       <button id="open-phantom" type="submit">Swap in Phantom öffnen <span aria-hidden="true">↗</span></button>
       <button id="load" type="button" hidden>Jupiter hier öffnen</button>
     </div>
-    <p id="trade-help">Betrag, Kurs und Gebühren prüfst du vor der Bestätigung in Phantom. Andere Solana-Token kannst du über ihre Mint-Adresse auswählen.</p>
+    <p id="trade-help">Raydium zeigt eine Vorschau der eigenen Route ohne Netzwerkgebühren. In Phantom gibst du den Betrag ein und prüfst das dortige Angebot.</p>
   </form>
   <p id="status" role="status"></p>
   <div id="swap" hidden></div>
@@ -196,6 +207,7 @@ button.onclick = async () => {
 </script>
 <script type="module" src="./coin-scanner-ui.mjs"></script>
 <script type="module" src="./live-signals.mjs"></script>
+<script type="module" src="./swap-quote-ui.mjs"></script>
 <style>.update-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0;font-size:13px}.update-footer button{font-size:13px}#update-status{flex-basis:100%}#update-download:not([hidden]){display:inline-block;margin:0 12px 12px 0;font-weight:700}#update-dialog{border:1px solid #d5aaff70;border-radius:22px;padding:24px;color:#faf3ff;background:#392054;max-width:min(360px,calc(100vw - 32px));box-shadow:0 12px 50px #17052690}#update-dialog::backdrop{background:#160b27a0;backdrop-filter:blur(8px)}#update-dialog a{color:#f0d7ff}#update-dialog form{margin-top:12px}</style>
 <dialog id="update-dialog" aria-labelledby="update-heading"><h2 id="update-heading">Update verfügbar</h2><p id="update-version"></p><a id="update-download" target="_blank" rel="noopener noreferrer" hidden>App-ZIP herunterladen</a><a id="update-link" target="_blank" rel="noopener noreferrer">GitHub-Release öffnen</a><form method="dialog"><button>Schließen</button></form></dialog>
 <script type="module" src="./update-ui.mjs"></script>

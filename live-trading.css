@@ -74,6 +74,14 @@
 }
 .swap-presets { margin: 8px 0; display: flex; justify-content: flex-end; }
 .trade-submit { display: grid; gap: 8px; }
+.quote-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: end; margin: 0 0 10px; }
+.quote-controls label { display: grid; gap: 3px; min-width: 0; color: var(--muted); font-size: .8rem; }
+.quote-controls input { width: 100%; padding: 4px 8px; }
+.quote-controls button { padding-inline: 8px; }
+#quote-status:empty { display: none; }
+#quote-status { color: var(--muted); margin: 6px 0; font-size: .8rem; }
+#quote-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 9px; margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; }
+#quote-detail dd { margin: 0; overflow-wrap: anywhere; text-align: end; }
 #open-phantom {
   min-height: 49px;
   display: flex;
@@ -103,6 +111,12 @@
 .trade-scanner li { border-top: 1px solid var(--line); padding: 10px 0; }
 .trade-scanner li p, .trade-scanner li small { overflow-wrap: anywhere; }
 .swap-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+@media (max-width: 599px) {
+  #trade-form .swap-fields { grid-template-columns: minmax(0,1fr) 44px; }
+  #trade-form .swap-fields .token-field { grid-column: 1; }
+  #trade-form .swap-fields .token-field:last-child { grid-row: 2; }
+  #reverse { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+}
 @media (min-width: 600px) {
   #trade-form .swap-fields { grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr); align-items: center; }
   .swap-reverse { transform: none; }

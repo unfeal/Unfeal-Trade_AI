@@ -2,6 +2,11 @@
 
 Veröffentlichte Versionen von UNFEAL Trading AI, neueste zuerst.
 
+## [v1.8.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.8.0) · 2026-12-12
+
+- Live-Trading bietet eine Raydium-Swap-Vorschau mit erwartetem Erhalt, Mindestbetrag, Preiswirkung und Pool-Gebühren.
+- Das Angebot verfällt nach 30 Sekunden und wird bei einer Änderung von Betrag oder Tokenpaar ausgeblendet.
+
 ## [v1.7.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.7.0) · 2026-12-12
 
 - Live-Trading vergleicht vier Strategien für SOL, BTC und ETH anhand abgeschlossener Hyperliquid-Stundenkerzen. Der Kursstand ist sichtbar. Veraltete Daten liefern kein Richtungssignal.
