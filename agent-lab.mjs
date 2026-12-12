@@ -18,12 +18,12 @@ export function candles(rows, coin, now = Date.now(), period = HOUR) {
   return result;
 }
 
-export async function market(coin, interval = '1h') {
+export async function market(coin, interval = '1h', count = interval==='1d'?8:1440) {
   const endTime = Date.now();
   const period = interval==='1d' ? 24*HOUR : HOUR;
   const response = await fetch('https://api.hyperliquid.xyz/info',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({type:'candleSnapshot',req:{coin,interval,startTime:endTime-(interval==='1d'?8:1440)*period,endTime}}),
+    body:JSON.stringify({type:'candleSnapshot',req:{coin,interval,startTime:endTime-count*period,endTime}}),
     signal:AbortSignal.timeout(12000)
   });
   if (!response.ok) throw Error('Hyperliquid meldet HTTP '+response.status+'.');

@@ -57,6 +57,19 @@
   <p id="status" role="status"></p>
   <div id="swap" hidden></div>
 </section>
+<section class="live-signals" aria-labelledby="live-signal-heading">
+  <h2 id="live-signal-heading">Signale vor dem Swap prüfen</h2>
+  <form id="live-signal-form">
+    <label for="live-signal-market">Markt</label>
+    <select id="live-signal-market"><option>SOL</option><option>BTC</option><option>ETH</option></select>
+    <button id="live-signal-load" type="submit">Markt und X prüfen</button>
+  </form>
+  <p id="live-signal-status" role="status">Aktuelle abgeschlossene Hyperliquid-Stundenkerzen auswerten.</p>
+  <table><thead><tr><th scope="col">Strategie</th><th scope="col">Signal</th></tr></thead><tbody id="live-signal-results"></tbody></table>
+  <p id="live-news" role="status">X-Beiträge werden nach Schlagwörtern eingeordnet.</p>
+  <ul id="live-news-posts"></ul>
+  <small>Hyperliquid-Signale beziehen sich auf Perpetuals. Den Preis und die Gebühren deines Spot-Swaps prüfst du in Phantom.</small>
+</section>
 <section class="trade-scanner" aria-labelledby="scanner-heading">
   <h2 id="scanner-heading">Coin-Scanner</h2>
   <p>Der Scanner beobachtet Solana-Coins alle zwei Minuten, solange diese Ansicht geöffnet ist. Die Kriterien dienen zum Vergleichen und sind keine Kaufempfehlung.</p>
@@ -182,6 +195,7 @@ button.onclick = async () => {
 };
 </script>
 <script type="module" src="./coin-scanner-ui.mjs"></script>
+<script type="module" src="./live-signals.mjs"></script>
 <style>.update-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0;font-size:13px}.update-footer button{font-size:13px}#update-status{flex-basis:100%}#update-download:not([hidden]){display:inline-block;margin:0 12px 12px 0;font-weight:700}#update-dialog{border:1px solid #d5aaff70;border-radius:22px;padding:24px;color:#faf3ff;background:#392054;max-width:min(360px,calc(100vw - 32px));box-shadow:0 12px 50px #17052690}#update-dialog::backdrop{background:#160b27a0;backdrop-filter:blur(8px)}#update-dialog a{color:#f0d7ff}#update-dialog form{margin-top:12px}</style>
 <dialog id="update-dialog" aria-labelledby="update-heading"><h2 id="update-heading">Update verfügbar</h2><p id="update-version"></p><a id="update-download" target="_blank" rel="noopener noreferrer" hidden>App-ZIP herunterladen</a><a id="update-link" target="_blank" rel="noopener noreferrer">GitHub-Release öffnen</a><form method="dialog"><button>Schließen</button></form></dialog>
 <script type="module" src="./update-ui.mjs"></script>

@@ -2,6 +2,11 @@
 
 Veröffentlichte Versionen von UNFEAL Trading AI, neueste zuerst.
 
+## [v1.7.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.7.0) · 2026-12-12
+
+- Live-Trading vergleicht vier Strategien für SOL, BTC und ETH anhand abgeschlossener Hyperliquid-Stundenkerzen. Der Kursstand ist sichtbar. Veraltete Daten liefern kein Richtungssignal.
+- Die lokale Web-App zeigt mit eingerichtetem X-Zugang die jüngste Stimmung und verlinkt die zugrunde liegenden Posts direkt vor dem Swap.
+
 ## [v1.6.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.6.0) · 2026-12-12
 
 - Paper-Trading läuft im Node.js-Server weiter, wenn der Browser geschlossen ist. Aktive Sitzungen werden nach einem Serverneustart fortgesetzt.

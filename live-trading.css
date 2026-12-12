@@ -91,6 +91,11 @@
 #status, #review-context { color: #e6cef9; font-size: .86rem; }
 #swap { width: 100%; min-height: 620px; }
 .trade-scanner h2 { margin-top: 0; }
+.live-signals form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.live-signals select { padding: 0 9px; }
+.live-signals table { width: 100%; border-collapse: collapse; }
+.live-signals th, .live-signals td { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+.live-signals ul { padding-inline-start: 21px; }
 .trade-scanner #scanner-watch { margin-top: 12px; }
 .trade-scanner #scanner-watch label { display: grid; gap: 6px; min-width: 0; }
 .trade-scanner #scanner-watch input { padding: 8px; }
