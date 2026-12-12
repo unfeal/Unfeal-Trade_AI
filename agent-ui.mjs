@@ -1,11 +1,57 @@
 import {market, compare, run, direction} from './agent-lab.mjs';
 import {auditStrategy,riskProfile,analyseNews,dailyReport} from './agent-reports.mjs';
 import {reviewTrade, currentReview, reviewKey} from './trade-review.mjs';
+import {scanMarket} from './coin-scanner.mjs';
+import {solMint} from './phantom-swap.mjs';
 
 const get = id=>document.getElementById(id);
 const usd = value=>value.toLocaleString('de-AT',{style:'currency',currency:'USD'});
 const pct = value=>value.toFixed(2)+' %';
 let comparison, session;
+const newsByMarket=new Map();
+const fullTime=value=>new Date(value).toLocaleString('de-AT');
+
+function renderOverview() {
+  if (!comparison) return;
+  const {coin,bars,variants,scanner}=comparison;
+  const variant=variants[get('variant').selectedIndex];
+  if (!variant) return;
+  const {test,audit,risk,signal}=comparison.overview ?? {};
+  if (!test) return;
+  const closeAt=bars.at(-1).t+3600000;
+  const news=newsByMarket.get(coin);
+  const recentPosts=news?.posts.filter(post=>Date.now()-Date.parse(post.created_at)<=6*3600000) ?? [];
+  const newsFresh=recentPosts.length>0;
+  const newsDirection=Math.sign(recentPosts.filter(post=>post.signal==='Positiv').length-
+    recentPosts.filter(post=>post.signal==='Negativ').length);
+  const opposing=(signal==='Long' && newsDirection<0) || (signal==='Flat' && newsDirection>0);
+  const outdated=Date.now()-closeAt>2*3600000;
+  const spot=coin!=='SOL'?'Keine direkte Zuordnung zum Solana-Spot-Scanner.'
+    :scanner?.at ? ('SOL-Spot '+(scanner.coin?scanner.coin.score+'/5 Kriterien · '+usd(scanner.coin.price):'ohne passenden Pool')+
+      ' · '+fullTime(scanner.at)+(Date.now()-scanner.at>5*60000?' · veraltet':''))
+    :scanner?.error?'Scanner-Daten fehlen.':'Scanner-Daten werden geladen …';
+  get('overview-summary').textContent=coin+' · '+variant.name+' · '+(outdated?'Marktdaten veraltet. ': '')+
+    (opposing?'Strategie und X-Tendenz zeigen unterschiedliche Richtungen.':
+      audit.flags.length||risk.alerts.length?'Audit oder Risiko meldet offene Prüfpunkte.':'Die ausgewählten Prüfungen melden keine Auffälligkeit.');
+  list('overview-findings',[
+    'Strategie: '+signal+' · Schluss-Test '+usd(test.net)+' · letzte abgeschlossene Kerze '+fullTime(closeAt),
+    'Scanner: '+spot,
+    'X: '+(news?news.positive+' positiv, '+news.negative+' negativ'+(news.latest?' · letzter Post '+fullTime(news.latest):'')+
+      (newsFresh?'':' · keine frische Richtung'):'Noch keine X-Daten für diesen Markt geladen.'),
+    'Audit: '+(audit.flags.join(' · ')||'Keine Auffälligkeit in diesen Prüfungen.'),
+    'Risiko: Drawdown '+pct(test.maxDrawdown)+' · '+(risk.alerts.join(' · ')||'Kein Hinweis nach den Laborkriterien.')
+  ]);
+}
+async function overviewScanner(snapshot) {
+  if (snapshot.coin!=='SOL') return;
+  try {
+    const data=await scanMarket({watch:[solMint]});
+    snapshot.scanner={at:data.at,coin:data.coins.find(entry=>entry.address===solMint)};
+  } catch {
+    snapshot.scanner={error:true};
+  }
+  if (comparison===snapshot) renderOverview();
+}
 const sessionKey='memecoin-paper-session-v1';
 try {
   const saved=JSON.parse(localStorage.getItem(sessionKey));
@@ -49,6 +95,8 @@ function renderVariant() {
   chart('equity',test.points,'equity');
   chart('drawdown',test.points,'drawdown');
   const signal=direction(bars,bars.length-1,variant.rules)?'Long':'Flat';
+  comparison.overview={test,audit,risk,signal};
+  renderOverview();
   get('simulation').textContent=comparison.coin+' · '+bars.length+' Stundenkerzen · Signal '+signal+
     ' · Schluss-Test '+usd(test.net)+' · '+test.trades.length+' geschlossene Trades.'+
     (test.qty?' Eine Position ist am Ende zum Schlusskurs bewertet.':'');
@@ -69,6 +117,7 @@ function renderVariant() {
     ...(risk.alerts.length?risk.alerts:['Diese Laborkriterien haben kein auffälliges Risikoprofil markiert.'])
   ]);
   renderTradeReview();
+  refreshServerControls();
 }
 
 function renderTradeReview() {
@@ -116,6 +165,7 @@ get('settings').onsubmit=async event=>{
     get('variant').disabled=false;
     get('variant').selectedIndex=variants.reduce((best,item,index)=>item.validation.net>variants[best].validation.net?index:best,0);
     renderVariant();
+    void overviewScanner(comparison);
     get('arm').disabled=Boolean(session);
     get('status').textContent=coin+' · '+bars.length+' abgeschlossene Stundenkerzen';
     try {
@@ -155,6 +205,9 @@ get('news').onclick=async ()=>{
     const bars=comparison?.coin===coin ? comparison.bars : await market(coin);
     const posts=analyseNews(raw,bars);
     const totals=Object.groupBy(posts,post=>post.signal);
+    newsByMarket.set(coin,{posts,positive:totals.Positiv?.length??0,negative:totals.Negativ?.length??0,
+      latest:Math.max(0,...posts.map(post=>Date.parse(post.created_at)))});
+    renderOverview();
     get('social-status').textContent=coin+' · '+posts.length+' Posts, davon '+posts.filter(post=>post.reply).length+' Antworten · '+
       Object.entries(totals).map(([label,rows])=>label+' '+rows.length).join(' · ');
     list('social',posts.map(post=>new Date(post.created_at).toLocaleString('de-AT')+' · '+(post.reply?'Antwort':'Post')+
@@ -236,3 +289,47 @@ if (session) {
 setInterval(()=>{if (!document.hidden) poll();},60000);
 setInterval(renderTradeReview,60000);
 document.addEventListener('visibilitychange',()=>{if (!document.hidden) poll();});
+
+let serverPaper, serverBusy=false;
+const serverPanel=get('server-paper');
+function refreshServerControls() {
+  if (!serverPaper) return;
+  get('server-paper-start').disabled=serverBusy || serverPaper.active || !comparison;
+  get('server-paper-stop').disabled=serverBusy || !serverPaper.active;
+}
+async function serverRequest(action,payload) {
+  if (serverBusy) return;
+  serverBusy=true;
+  refreshServerControls();
+  try {
+    const response=await fetch('./api/paper'+(action?'?action='+action:''),{
+      method:action?'POST':'GET',cache:'no-store',signal:AbortSignal.timeout(20000),
+      ...(payload?{headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})
+    });
+    if (!response.ok) throw Error(await response.text());
+    if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Lokalen Node.js-Server starten.');
+    serverPaper=await response.json();
+    const {coin,active,result,issue}=serverPaper;
+    get('server-paper-status').textContent=(!coin?'Noch keine Sitzung.':coin+' · '+(active?'läuft':'gestoppt')+
+      (result?' · Equity '+usd(result.equity)+' · Drawdown '+pct(result.drawdown)+' · '+result.position+
+        ' · '+result.count+' geschlossene Trades':active?' · warte auf die erste vollständige Stundenkerze':''))+
+      (issue?' · '+issue:'');
+    list('server-paper-trades',result?.trades.map(({t,pnl})=>new Date(t).toLocaleString('de-AT')+' · '+usd(pnl)) ?? []);
+  } catch(error) {
+    get('server-paper-status').textContent='Serverstatus nicht abrufbar: '+error.message;
+  } finally {
+    serverBusy=false;
+    refreshServerControls();
+  }
+}
+if (location.protocol==='http:' && ['localhost:8787','127.0.0.1:8787'].includes(location.host)) {
+  serverPanel.hidden=false;
+  get('server-paper-start').onclick=()=>{
+    if (!comparison) return;
+    const {coin,settings,variants}=comparison;
+    void serverRequest('start',{coin,settings,rules:variants[get('variant').selectedIndex].rules});
+  };
+  get('server-paper-stop').onclick=()=>void serverRequest('stop');
+  void serverRequest();
+  setInterval(()=>{if (!document.hidden) void serverRequest();},30000);
+}

@@ -1,6 +1,6 @@
-# v1.5.2
+# v1.6.0
 
 ## In dieser Version
 
-- Update-Popups zeigen die wichtigsten Änderungen der angebotenen Version.
-- Kurze Versionshinweise stehen direkt oberhalb des Download-Links.
+- Paper-Trading läuft im Node.js-Server weiter und setzt aktive Sitzungen nach einem Neustart fort.
+- Die Agenten-Übersicht bündelt Strategie, Scanner, X, Audit und Risiko mit Datenstand und abweichenden Signalen.

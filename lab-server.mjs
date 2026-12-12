@@ -4,6 +4,10 @@ import {market} from './agent-lab.mjs';
 import {dailyReport} from './agent-reports.mjs';
 import {createSpotWorker} from './spot-worker.mjs';
 import {createScanner} from './scanner-server.mjs';
+import {createPaper} from './paper-server.mjs';
+import {fileURLToPath} from 'node:url';
+const paper=await createPaper({file:fileURLToPath(new URL('./market-reports/paper-session.json',import.meta.url))})
+  .catch(error=>{console.warn('Paper-Sitzung nicht verfügbar: '+error.message);return null;});
 import {defaultRepository,installedVersion,latestUpdate} from './app-release.mjs';
 const spot=await createSpotWorker();
 const scanner=createScanner();
@@ -102,6 +106,31 @@ async function updateReports() {
 const server=createServer(async (req,res)=>{
   const send=(code,type,data)=>res.writeHead(code,{'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}).end(data);
   const url=new URL(req.url,'http://127.0.0.1');
+  if (url.pathname==='/api/paper') {
+    const host=req.headers.host;
+    if (!['127.0.0.1:8787','localhost:8787'].includes(host) || req.headers['sec-fetch-site']==='cross-site') return send(403,'text/plain','Forbidden');
+    if (!paper) return send(503,'text/plain','Die gespeicherte Paper-Sitzung konnte nicht gelesen werden.');
+    try {
+      let result;
+      if (req.method==='GET') result=paper.status();
+      else if (req.method==='POST' && req.headers.origin==='http://'+host && req.headers['sec-fetch-site']==='same-origin') {
+        const action=url.searchParams.get('action');
+        if (action==='stop') result=await paper.stop();
+        else if (action==='poll') result=await paper.poll();
+        else if (action==='start') {
+          let body='';
+          for await (const chunk of req) {
+            body+=chunk;
+            if (body.length>4096) return send(413,'text/plain','Anfrage zu groß.');
+          }
+          result=await paper.start(JSON.parse(body));
+        } else return send(400,'text/plain','Unbekannte Aktion.');
+      } else return send(403,'text/plain','Forbidden');
+      return send(200,'application/json',JSON.stringify(result));
+    } catch(error) {
+      return send(400,'text/plain',error.message);
+    }
+  }
   if (url.pathname==='/api/spot') {
     const host=req.headers.host;
     if (!['127.0.0.1:8787','localhost:8787'].includes(host) || req.headers['sec-fetch-site']==='cross-site') return send(403,'text/plain','Forbidden');
@@ -160,6 +189,11 @@ server.listen(8787,'127.0.0.1',()=>console.log('Memecoin Desk: http://127.0.0.1:
 const refreshReports=()=>updateReports().catch(error=>console.warn('Tagesberichte: '+error.message));
 refreshReports();
 setInterval(refreshReports,15*60*1000);
+if (paper) {
+  const refreshPaper=()=>paper.poll().catch(error=>console.warn('Paper-Sitzung: '+error.message));
+  void refreshPaper();
+  setInterval(refreshPaper,60000);
+}
 if (process.env.UNFEAL_LAB_X==='1' && process.env.MEME_DESK_X_BEARER_TOKEN) {
   const observe=()=>Promise.all(Object.keys(keywords).map(xPosts));
   void observe();

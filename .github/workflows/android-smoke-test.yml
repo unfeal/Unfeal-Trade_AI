@@ -73,3 +73,33 @@ jobs:
           done
           adb shell cat /sdcard/window.xml || true
           exit 1
+  live-market-reports:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check daily Hyperliquid report generation
+        env:
+          MEME_DESK_SPOT_CONFIG: ""
+          MEME_DESK_X_BEARER_TOKEN: ""
+        run: |
+          set -euo pipefail
+          node lab-server.mjs > "$RUNNER_TEMP/lab.log" 2>&1 &
+          lab_pid=$!
+          trap 'tail -50 "$RUNNER_TEMP/lab.log"; kill "$lab_pid" 2>/dev/null || true' EXIT
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const root='http://127.0.0.1:8787';
+          let report;
+          for(let attempt=0;attempt<26;attempt++){
+            const response=await fetch(root+'/api/report?coin=SOL',{signal:AbortSignal.timeout(3000)}).catch(()=>null);
+            if(response?.ok) {report=await response.json();break;}
+            await new Promise(resolve=>setTimeout(resolve,4000));
+          }
+          assert.equal(report?.coin,'SOL','The local server did not produce a live Hyperliquid report');
+          assert.equal(report.hourCount,24);
+          assert.equal(report.studies.length,4);
+          const x=await fetch(root+'/api/x?coin=SOL');
+          assert.equal(x.status,503);
+          console.log('Generated a daily SOL report from 24 live Hyperliquid candles. X correctly requires a credential.');
+          NODE

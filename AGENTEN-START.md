@@ -7,6 +7,8 @@ Unter **Agenten-Labor** BTC, ETH oder SOL wählen und **Markt und Regeln prüfen
 - Der Risiko-Agent zeigt Drawdown, den modellierten Hebel und einen Kostenstress. Funding ist ein Szenario. Liquidationen, Maintenance Margin und Orderbuch-Fills werden nicht simuliert.
 - Der Berichtsagent schreibt bei laufendem Node.js-Server stündliche Marktdaten-Auswertungen des zuletzt abgeschlossenen UTC-Tages als JSON nach `market-reports/`. Der Server prüft alle 15 Minuten, ob ein Tagesbericht fehlt.
 - Der Paper-Agent verarbeitet neue vollständige Stundenkerzen bei aktiver Ansicht und holt nach dem Öffnen verfügbare Kerzen nach. Sitzungen bleiben lokal im Browser.
+- In der lokalen Web-App startet **Gewählte Strategie auf dem Server starten** die Hintergrund-Sitzung. Nach einem Serverneustart wird sie aus `market-reports/paper-session.json` fortgesetzt. Bei fehlenden Kerzen bleibt der letzte vollständige Stand sichtbar. Stoppen behält den Verlauf bis zum Start einer neuen Serversitzung.
+- Die **Agenten-Übersicht** zeigt Strategie, Audit, Risiko, X und Scanner mit Zeitstempeln. X-Tendenzen verwenden Posts der letzten sechs Stunden. Die Solana-Spot-Daten werden nur dem SOL-Markt zugeordnet.
 - **X-Signale laden** holt bei eingerichtetem X-API-Zugang Posts und Antworten für den gewählten Markt. Der News-Agent ordnet Schlagwortsignale ein und vergleicht den Kurs bis zum Ende der nächsten vollen Stunde. Zeitliche Nähe belegt keine Ursache.
 
 ## X und Tagesberichte

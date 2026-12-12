@@ -36,6 +36,11 @@
 <button id="news" type="button">X-Signale laden</button>
 </form>
 <p id="status" role="status"></p>
+<section aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Agenten-Übersicht</h2>
+  <p id="overview-summary" role="status">Wähle einen Markt und starte die Analyse.</p>
+  <ul id="overview-findings"></ul>
+</section>
 <section><h2>X-Beobachtungsagent</h2><p id="social-status">X-Suche über den lokalen Server mit konfiguriertem API-Zugang.</p><ul id="social"></ul></section>
 <section><h2>News-Signal-Agent</h2><p id="news-summary">Warte auf X-Posts und abgeschlossene Marktkerzen.</p><ul id="news-impact"></ul><small>Vergleicht Zeitpunkte. Eine Kursbewegung lässt sich dadurch keinem Post als Ursache zuordnen.</small></section>
 <section><h2>Markt- und Simulationsagent</h2><p id="simulation">Warte auf abgeschlossene Hyperliquid-Stundenkerzen.</p><small>Long/Flat-Simulation auf Perpetual-Marktdaten.</small></section>
@@ -55,6 +60,14 @@
 <button id="arm" disabled>Paper-Sitzung starten</button> <button id="poll" disabled>Neue Kerzen prüfen</button>
 <p><button id="stop-paper" disabled>Sitzung beenden</button></p><ul id="paper-trades"></ul>
 <small>Die Sitzung wird in diesem Browser gespeichert. Sie prüft neue Kerzen automatisch, solange der Tab aktiv ist, und holt nach dem Öffnen verfügbare Kerzen nach.</small></section>
+<section id="server-paper" hidden>
+  <h2>Paper-Trading im Hintergrund</h2>
+  <p id="server-paper-status" role="status"></p>
+  <button id="server-paper-start" type="button" disabled>Gewählte Strategie auf dem Server starten</button>
+  <button id="server-paper-stop" type="button" disabled>Sitzung stoppen</button>
+  <ul id="server-paper-trades"></ul>
+  <small>Läuft bei geschlossenem Browser weiter, solange der Server läuft.</small>
+</section>
 <footer class="update-footer"><span id="app-version"></span> <button id="update-check" type="button">Nach Updates suchen</button><span id="update-status" role="status"></span></footer>
 </main>
 <script type="module" src="./agent-ui.mjs"></script>
