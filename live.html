@@ -66,6 +66,21 @@
     <p id="trade-help">Raydium zeigt eine Vorschau der eigenen Route ohne Netzwerkgebühren. In Phantom gibst du den Betrag ein und prüfst das dortige Angebot.</p>
   </form>
   <p id="status" role="status"></p>
+<details class="trade-budget">
+  <summary><strong>Handelsplan</strong> <span id="budget-summary">Guthaben, Einsatz und Ziel</span></summary>
+  <form id="budget-form">
+    <p>Trage dein aktuelles Guthaben aus Phantom ein. Lass etwas SOL für Netzwerkgebühren verfügbar.</p>
+    <div class="budget-fields">
+      <label>Verfügbares Guthaben (SOL)<input id="budget-balance" required inputmode="decimal" autocomplete="off" maxlength="30" placeholder="z. B. 2"></label>
+      <label>Einsatz (SOL)<input id="budget-amount" required inputmode="decimal" autocomplete="off" maxlength="30" placeholder="z. B. 0,5"></label>
+      <label>Zielwert des Einsatzes (SOL)<input id="budget-target" required inputmode="decimal" autocomplete="off" maxlength="30" placeholder="z. B. 0,7"></label>
+    </div>
+    <p id="budget-gain"></p>
+    <p>Der Plan bleibt auf diesem Gerät. Die App prüft den Einsatz pro SOL-Swap. In Phantom gibst du den Betrag selbst ein und bestätigst den Swap. Das Ziel dient zur Planung.</p>
+    <div class="swap-actions"><button type="submit">Plan speichern</button><button type="button" id="budget-clear" hidden>Plan entfernen</button></div>
+    <p id="budget-status" role="status"></p>
+  </form>
+</details>
   <div id="swap" hidden></div>
 </section>
 <section class="live-signals" aria-labelledby="live-signal-heading">
@@ -94,6 +109,7 @@
 </section>
 </main>
 <script type="module">
+import {validateTradeBudget} from './trade-budget-ui.mjs';
 import {currentReview,reviewKey} from './trade-review.mjs';
 import {solMint,usdcMint,phantomSwapUrl} from './phantom-swap.mjs';
 
@@ -141,6 +157,7 @@ function tradePair() {
   try {
     const inputMint = sell.value.trim();
     const outputMint = buy.value.trim();
+    validateTradeBudget(inputMint,document.getElementById('quote-amount').value);
     return {inputMint,outputMint,url:phantomSwapUrl(inputMint,outputMint)};
   } catch (error) {
     status.textContent = error.message;

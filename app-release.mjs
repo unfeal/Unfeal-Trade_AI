@@ -1,4 +1,4 @@
-export const installedVersion='1.8.0';
+export const installedVersion='1.9.0';
 export const defaultRepository='unfeal/Unfeal-Trade_AI';
 
 export function newerVersion(tag, installed=installedVersion) {

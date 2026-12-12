@@ -39,6 +39,7 @@ const assets = new Map([
   ['agent-ui.mjs','text/javascript'],['agent-lab.mjs','text/javascript'],['trade-review.mjs','text/javascript'],
   ['agent-reports.mjs','text/javascript'],
   ['live-signals.mjs','text/javascript'],
+  ['trade-budget.mjs','text/javascript'],['trade-budget-ui.mjs','text/javascript'],
   ['swap-quote.mjs','text/javascript'],['swap-quote-ui.mjs','text/javascript'],
   ['coin-scanner.mjs','text/javascript'],['coin-scanner-ui.mjs','text/javascript'],
   ['phantom-swap.mjs','text/javascript'],['unfeal-theme.css','text/css'],['live-trading.css','text/css'],['unfeal-motion.mjs','text/javascript'],

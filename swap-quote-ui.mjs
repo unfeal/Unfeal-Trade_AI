@@ -1,5 +1,7 @@
 import {swapQuote,quoteLifetime} from './swap-quote.mjs';
 
+import {validateTradeBudget} from './trade-budget-ui.mjs';
+
 const get=id=>document.getElementById(id);
 const button=get('quote-load');
 const amount=get('quote-amount');
@@ -28,6 +30,7 @@ button.addEventListener('click',async()=>{
   button.disabled=true;
   status.textContent='Raydium-Angebot wird abgerufen …';
   try {
+    validateTradeBudget(values[0],values[2]);
     const local=location.protocol==='http:'&&['localhost:8787','127.0.0.1:8787'].includes(location.host);
     let quote;
     if(local){

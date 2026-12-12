@@ -122,3 +122,20 @@
   .swap-reverse { transform: none; }
   .trade-scanner #scanner-watch { grid-template-columns: minmax(0,1fr) auto; align-items: end; }
 }
+
+.trade-budget {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid #5b3e78;
+  border-radius: 11px;
+  background: #21152e;
+}
+.trade-budget summary { cursor: pointer; padding: 3px 0; }
+#budget-summary { color: #e8d7fd; margin-inline-start: 6px; overflow-wrap: anywhere; font-size: .8rem; }
+.trade-budget p, .budget-fields label { color: var(--muted); font-size: .83rem; }
+.trade-budget p { margin: 8px 0; }
+.trade-budget p:empty { display: none; }
+.budget-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: 8px; }
+.budget-fields label { display: grid; gap: 4px; align-content: end; min-width: 0; }
+.budget-fields input { width: 100%; padding: 6px 8px; }
+#budget-gain, #budget-status { color: #e8d7fd; overflow-wrap: anywhere; }

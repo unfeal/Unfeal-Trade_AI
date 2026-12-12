@@ -2,6 +2,11 @@
 
 Veröffentlichte Versionen von UNFEAL Trading AI, neueste zuerst.
 
+## [v1.9.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.9.0) · 2026-12-12
+
+- Im Handelsplan kannst du dein SOL-Guthaben aus Phantom, den geplanten Einsatz und den Zielwert des Einsatzes eintragen. Die App speichert den Plan auf dem Gerät und übernimmt den Einsatz ins Swap-Formular.
+- Die App prüft den Verkaufsbetrag bei der Raydium-Vorschau und vor dem Öffnen von Phantom gegen den Einsatz. Den Swap bestätigst du in Phantom.
+
 ## [v1.8.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.8.0) · 2026-12-12
 
 - Live-Trading bietet eine Raydium-Swap-Vorschau mit erwartetem Erhalt, Mindestbetrag, Preiswirkung und Pool-Gebühren.
@@ -56,3 +61,4 @@ Veröffentlichte Versionen von UNFEAL Trading AI, neueste zuerst.
 
 - Erster GitHub-Release von Memecoin Desk mit Web-ZIP und Update-Prüfung.
 - Die signierte Android-APK mit Paper-Demo wurde dem Release als Download hinzugefügt.
+
