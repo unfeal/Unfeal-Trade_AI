@@ -22,7 +22,7 @@ Für Hyperliquid-Simulation, Strategie-Audit, Risiko, Tagesberichte und X-Beobac
 
 Die Änderungen jeder veröffentlichten Version stehen im [Update-Log](CHANGELOG.md).
 
-Die App prüft beim Öffnen und bei aktiver Ansicht regelmäßig den neuesten stabilen GitHub-Release. Unter **Nach Updates suchen** lässt sich die Prüfung auch manuell anstoßen. Bei einer höheren Version öffnet die App ein Popup mit dem Release-Link und einem ZIP-Download, sofern die Datei zum Release gehört. Installation erfolgt durch Austausch der App-Dateien bei beendetem Server. Lokale Konfiguration, Bot-Wallet und Zustandsdateien bleiben erhalten.
+Die App prüft beim Öffnen und bei aktiver Ansicht regelmäßig den neuesten stabilen GitHub-Release. Unter **Nach Updates suchen** lässt sich die Prüfung auch manuell anstoßen. Ab v1.10.0 startet **Jetzt aktualisieren** den Update-Vorgang aus dem Dialog. Android aktualisiert kompatible Web-Inhalte aus der signierten APK, ohne das Paket neu zu installieren. Bei Änderungen an der nativen Android-Laufzeit ist ein APK-Systemupdate erforderlich. Windows tauscht die portable EXE aus und startet den lokalen Server neu. Die ZIP-Version zeigt den Download-Link. Lokale Konfiguration, Bot-Wallet und Zustandsdateien bleiben erhalten.
 
 Das Standard-Repository lautet `unfeal/Unfeal-Trade_AI`. Beim lokalen Server lässt es sich über `MEME_DESK_GITHUB_REPO` ändern. Für ein privates Repository kann serverseitig `MEME_DESK_GITHUB_TOKEN` mit Leserecht für Repository-Inhalte gesetzt werden.
 

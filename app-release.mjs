@@ -1,4 +1,4 @@
-export const installedVersion='1.9.0';
+export const installedVersion='1.10.0';
 export const defaultRepository='unfeal/Unfeal-Trade_AI';
 
 export function newerVersion(tag, installed=installedVersion) {
@@ -26,5 +26,7 @@ export function latestUpdate(release, repo) {
   const download=Array.isArray(release.assets) && release.assets.some(asset=>asset?.browser_download_url===assetUrl) ? assetUrl : null;
   const apkUrl=url.replace('/releases/tag/','/releases/download/')+'/unfeal-trading-ai.apk';
   const apk=Array.isArray(release.assets) && release.assets.some(asset=>asset?.browser_download_url===apkUrl) ? apkUrl : null;
-  return {version:release.tag_name.replace(/^v/,''),url,download,apk,notes:updateNotes(release.body)};
+  const exeUrl=url.replace('/releases/tag/','/releases/download/')+'/unfeal-trading-ai.exe';
+  const exe=Array.isArray(release.assets) && release.assets.some(asset=>asset?.browser_download_url===exeUrl) ? exeUrl : null;
+  return {exe,version:release.tag_name.replace(/^v/,''),url,download,apk,notes:updateNotes(release.body)};
 }

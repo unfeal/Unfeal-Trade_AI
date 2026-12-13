@@ -17,7 +17,43 @@ get('update-version').after(notes);
 const isAndroid=location.hostname==='appassets.androidplatform.net';
 const interval=15*60000;
 const dismissalKey='memecoin-update-dismissed';
-let nextCheck=0, busy=false, shownVersion;
+let nextCheck=0, busy=false, shownVersion, applying=false;
+const install=document.createElement('button');
+install.type='button';
+install.textContent='Jetzt aktualisieren';
+install.hidden=true;
+const installStatus=document.createElement('p');
+installStatus.setAttribute('role','status');
+download.before(install,installStatus);
+window.unfealUpdateStatus=message=>{
+  install.disabled=false;
+  installStatus.textContent=message;
+};
+
+async function installWindows(){
+  if(applying) return;
+  applying=true;
+  install.disabled=true;
+  installStatus.textContent='Update wird heruntergeladen und geprüft …';
+  try{
+    const response=await fetch('./api/windows-update',{method:'POST',signal:AbortSignal.timeout(150000)});
+    if(!response.ok) throw Error(await response.text());
+    const {version}=await response.json();
+    installStatus.textContent='Die App startet neu …';
+    for(let attempt=0;attempt<25;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,1000));
+      const source=await fetch('./app-release.mjs',{cache:'no-store',signal:AbortSignal.timeout(1500)})
+        .then(result=>result.ok?result.text():'').catch(()=>'');
+      if(source.includes("installedVersion='"+version+"'")){location.reload();return;}
+    }
+    throw Error('Der Neustart konnte nicht bestätigt werden. Öffne die Windows-App erneut.');
+  }catch(error){
+    installStatus.textContent=error.message;
+    applying=false;
+    install.disabled=false;
+  }
+}
+install.addEventListener('click',installWindows);
 
 get('app-version').textContent='Version '+installedVersion;
 if (isAndroid) {
@@ -74,6 +110,13 @@ async function checkUpdate(manual=false) {
     download.hidden=(isAndroid?update.apk:update.download)!==expected;
     if (!download.hidden) download.href=expected;
     else download.removeAttribute('href');
+    const windows=!isAndroid && update.exe && location.origin==='http://127.0.0.1:8787' &&
+      await fetch('./api/windows-update',{signal:AbortSignal.timeout(1500)})
+        .then(response=>response.ok).catch(()=>false);
+    install.hidden=!windows;
+    get('update-android').hidden=!(isAndroid&&!download.hidden);
+    installStatus.textContent='';
+    if(windows) download.hidden=true;
     status.textContent='';
     dialog.showModal();
   } catch {

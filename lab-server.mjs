@@ -5,6 +5,7 @@ import {dailyReport} from './agent-reports.mjs';
 import {createSpotWorker} from './spot-worker.mjs';
 import {createScanner} from './scanner-server.mjs';
 import {createPaper} from './paper-server.mjs';
+import {stageWindowsUpdate} from './windows-update.mjs';
 import {swapQuote} from './swap-quote.mjs';
 import {fileURLToPath} from 'node:url';
 const paper=await createPaper({file:fileURLToPath(new URL('./market-reports/paper-session.json',import.meta.url))})
@@ -107,9 +108,31 @@ async function updateReports() {
     reporting=false;
   }
 }
+const windowsUpdateFile=process.env.UNFEAL_WINDOWS_UPDATE_FILE;
+let applyingWindowsUpdate=false;
 const server=createServer(async (req,res)=>{
   const send=(code,type,data)=>res.writeHead(code,{'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}).end(data);
   const url=new URL(req.url,'http://127.0.0.1');
+  if(url.pathname==='/api/windows-update'){
+    if(!windowsUpdateFile) return send(404,'text/plain','Not found');
+    const host=req.headers.host;
+    if(host!=='127.0.0.1:8787'||req.headers['sec-fetch-site']!=='same-origin')
+      return send(403,'text/plain','Forbidden');
+    if(req.method==='GET') return send(200,'application/json',JSON.stringify({enabled:true}));
+    if(req.method!=='POST'||req.headers.origin!=='http://'+host) return send(403,'text/plain','Forbidden');
+    if(applyingWindowsUpdate) return send(409,'text/plain','Ein Update läuft bereits.');
+    const spotState=spot.status();
+    if(spotState.active||spotState.busy||spotState.pending) return send(409,'text/plain','Stoppe den Spot-Bot vor dem Update.');
+    applyingWindowsUpdate=true;
+    try{
+      const version=await stageWindowsUpdate(windowsUpdateFile);
+      res.once('finish',()=>setTimeout(()=>process.exit(77),100));
+      return send(200,'application/json',JSON.stringify({version}));
+    }catch(error){
+      applyingWindowsUpdate=false;
+      return send(502,'text/plain',error.message);
+    }
+  }
   if (url.pathname==='/api/paper') {
     const host=req.headers.host;
     if (!['127.0.0.1:8787','localhost:8787'].includes(host) || req.headers['sec-fetch-site']==='cross-site') return send(403,'text/plain','Forbidden');
@@ -136,6 +159,7 @@ const server=createServer(async (req,res)=>{
     }
   }
   if (url.pathname==='/api/spot') {
+    if(applyingWindowsUpdate&&req.method==='POST') return send(409,'text/plain','Update läuft.');
     const host=req.headers.host;
     if (!['127.0.0.1:8787','localhost:8787'].includes(host) || req.headers['sec-fetch-site']==='cross-site') return send(403,'text/plain','Forbidden');
     if (!spot) return send(503,'text/plain','Spot-Bot ist nicht konfiguriert.');

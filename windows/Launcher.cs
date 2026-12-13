@@ -13,6 +13,16 @@ static class Launcher
 
     static int Main(string[] args)
     {
+        if (args.Length == 3 && args[0] == "--apply-update")
+        {
+            try { ApplyUpdate(args[1], int.Parse(args[2])); return 0; }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error.Message);
+                return 1;
+            }
+        }
+        bool updated = args.Length == 1 && args[0] == "--updated";
         bool smoke = args.Length == 1 && args[0] == "--smoke-test";
         using (var mutex = new Mutex(false, @"Local\UnfealTradingAI.Server"))
         {
@@ -24,7 +34,7 @@ static class Launcher
                 Console.Error.WriteLine("UNFEAL Trading AI is already running.");
                 return 1;
             }
-            try { return Run(smoke); }
+            try { return Run(smoke, updated); }
             catch (Exception error)
             {
                 Console.Error.WriteLine(error.Message);
@@ -39,7 +49,7 @@ static class Launcher
         }
     }
 
-    static int Run(bool smoke)
+    static int Run(bool smoke, bool updated)
     {
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var folder = smoke ? Path.Combine(Path.GetTempPath(), "unfeal-test-" + Guid.NewGuid().ToString("N"))
@@ -60,6 +70,8 @@ static class Launcher
             var start = new ProcessStartInfo(Path.Combine(folder, "node.exe"), "lab-server.mjs");
             start.WorkingDirectory = folder;
             start.UseShellExecute = false;
+            var staged = Path.Combine(folder, "update-" + Guid.NewGuid().ToString("N") + ".exe");
+            if (!smoke) start.EnvironmentVariables["UNFEAL_WINDOWS_UPDATE_FILE"] = staged;
             using (var server = Process.Start(start))
             {
                 try
@@ -70,9 +82,17 @@ static class Launcher
                         Console.WriteLine("Live-Trading, Windows startup and bundled Node.js verified.");
                         return 0;
                     }
-                    Process.Start(new ProcessStartInfo(Url) { UseShellExecute = true });
+                    if (!updated) Process.Start(new ProcessStartInfo(Url) { UseShellExecute = true });
                     Console.WriteLine("UNFEAL Trading AI is running. Close this window to stop the local server.");
                     server.WaitForExit();
+                    if (server.ExitCode == 77 && File.Exists(staged))
+                    {
+                        var target = Assembly.GetExecutingAssembly().Location;
+                        var helper = new ProcessStartInfo(staged, "--apply-update \"" + target + "\" " + Process.GetCurrentProcess().Id);
+                        helper.UseShellExecute = false;
+                        Process.Start(helper);
+                        return 0;
+                    }
                     return server.ExitCode;
                 }
                 finally
@@ -82,6 +102,24 @@ static class Launcher
             }
         }
         finally { if (smoke) Directory.Delete(folder, true); }
+    }
+
+    static void ApplyUpdate(string target, int oldPid)
+    {
+        try
+        {
+            using (var old = Process.GetProcessById(oldPid))
+                if (!old.WaitForExit(15000)) throw new IOException("The previous app process is still running.");
+        }
+        catch (ArgumentException) {}
+        var replacement = target + ".new-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.Copy(Assembly.GetExecutingAssembly().Location, replacement);
+            File.Replace(replacement, target, null);
+        }
+        finally { if (File.Exists(replacement)) File.Delete(replacement); }
+        Process.Start(new ProcessStartInfo(target, "--updated") { UseShellExecute = false });
     }
 
     static void WaitForApp(Process server)
