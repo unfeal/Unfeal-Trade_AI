@@ -27,7 +27,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         active = new File(getFilesDir(), "web-update.apk");
-        pending = new File(getFilesDir(), "web-download.tmp");
+        pending = new File(getFilesDir(), "web-pending.apk");
         try {
             PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
             installedCode = activeCode = installed.versionCode;
