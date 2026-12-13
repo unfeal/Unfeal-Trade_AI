@@ -1,0 +1,26 @@
+name: Compile Android update runtime
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/runtime/**'
+      - '.github/workflows/android-runtime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Android runtime
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/unfeal-class /tmp/unfeal-dex
+          platform=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -1)
+          d8=$(find "$ANDROID_HOME/build-tools" -name d8 | sort -V | tail -1)
+          javac --release 8 -cp "$platform" -d /tmp/unfeal-class android/runtime/MainActivity.java
+          "$d8" --min-api 24 --lib "$platform" --output /tmp/unfeal-dex $(find /tmp/unfeal-class -name '*.class')
+          echo "::group::DEX base64"
+          base64 -w 76 /tmp/unfeal-dex/classes.dex
+          echo "::endgroup::"
