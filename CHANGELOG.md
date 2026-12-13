@@ -2,6 +2,11 @@
 
 Veröffentlichte Versionen von UNFEAL Trading AI, neueste zuerst.
 
+## [v1.10.1](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.10.1) · 2026-12-13
+
+- Der Paper-Tab verlinkt zur gespeicherten Marktdaten-Sitzung im Agenten-Labor. Dort steht, welche Sitzung den lokalen Server braucht und welche bei geöffneter Ansicht läuft.
+- Der Server fragt nur fehlende abgeschlossene Stundenkerzen ab, holt sie nach einer Pause nach und zeigt fehlende Daten, den letzten Kerzenstand und die Abrufzeit an.
+
 ## [v1.10.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.10.0) · 2026-12-13
 
 - Neue Updates lassen sich über den Update-Dialog starten. Android lädt kompatible App-Inhalte aus einer geprüften, signierten APK und öffnet die neue Ansicht direkt.
@@ -67,5 +72,6 @@ Veröffentlichte Versionen von UNFEAL Trading AI, neueste zuerst.
 
 - Erster GitHub-Release von Memecoin Desk mit Web-ZIP und Update-Prüfung.
 - Die signierte Android-APK mit Paper-Demo wurde dem Release als Download hinzugefügt.
+
 
 

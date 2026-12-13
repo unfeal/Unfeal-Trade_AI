@@ -56,12 +56,12 @@
 <section><h2>SOL-Swap prüfen</h2><p id="review-signal"></p><ul id="review-reasons"></ul>
 <button id="review-open" disabled>Signal zur Swap-Ansicht mitnehmen</button>
 <p><small>Die Prüfung nutzt Hyperliquid-Perpetual-Daten. Der Jupiter-Dialog führt einen separaten Spot-Swap aus. Token und Betrag werden dort manuell gewählt.</small></p></section>
-<section><h2>Paper-Trading-Agent</h2><p id="paper">Warte auf Marktdaten.</p>
+<section id="paper-session"><h2>Paper-Trading-Agent</h2><p>Diese Sitzung läuft bei geöffneter Ansicht und holt Kerzen beim Zurückkehren nach.</p><p id="paper">Warte auf Marktdaten.</p>
 <button id="arm" disabled>Paper-Sitzung starten</button> <button id="poll" disabled>Neue Kerzen prüfen</button>
 <p><button id="stop-paper" disabled>Sitzung beenden</button></p><ul id="paper-trades"></ul>
 <small>Die Sitzung wird in diesem Browser gespeichert. Sie prüft neue Kerzen automatisch, solange der Tab aktiv ist, und holt nach dem Öffnen verfügbare Kerzen nach.</small></section>
 <section id="server-paper" hidden>
-  <h2>Paper-Trading im Hintergrund</h2>
+  <h2>Paper-Trading im Hintergrund</h2><p>Die Sitzung läuft weiter, solange der lokale Server läuft. Der Browser kann geschlossen werden.</p>
   <p id="server-paper-status" role="status"></p>
   <button id="server-paper-start" type="button" disabled>Gewählte Strategie auf dem Server starten</button>
   <button id="server-paper-stop" type="button" disabled>Sitzung stoppen</button>

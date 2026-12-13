@@ -309,11 +309,13 @@ async function serverRequest(action,payload) {
     if (!response.ok) throw Error(await response.text());
     if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Lokalen Node.js-Server starten.');
     serverPaper=await response.json();
-    const {coin,active,result,issue}=serverPaper;
+    const {coin,active,result,issue,lastCandle,lastCheckedAt}=serverPaper;
+    const time=value=>new Date(value).toLocaleString('de-AT');
     get('server-paper-status').textContent=(!coin?'Noch keine Sitzung.':coin+' · '+(active?'läuft':'gestoppt')+
       (result?' · Equity '+usd(result.equity)+' · Drawdown '+pct(result.drawdown)+' · '+result.position+
         ' · '+result.count+' geschlossene Trades':active?' · warte auf die erste vollständige Stundenkerze':''))+
-      (issue?' · '+issue:'');
+      (lastCandle?' · Letzter Kerzenbeginn '+time(lastCandle):'')+
+      (lastCheckedAt?' · Abruf '+time(lastCheckedAt):'')+(issue?' · '+issue:'');
     list('server-paper-trades',result?.trades.map(({t,pnl})=>new Date(t).toLocaleString('de-AT')+' · '+usd(pnl)) ?? []);
   } catch(error) {
     get('server-paper-status').textContent='Serverstatus nicht abrufbar: '+error.message;
@@ -332,4 +334,6 @@ if (location.protocol==='http:' && ['localhost:8787','127.0.0.1:8787'].includes(
   get('server-paper-stop').onclick=()=>void serverRequest('stop');
   void serverRequest();
   setInterval(()=>{if (!document.hidden) void serverRequest();},30000);
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) void serverRequest();});
+  window.addEventListener('online',()=>void serverRequest());
 }
