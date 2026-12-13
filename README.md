@@ -6,6 +6,10 @@ Mobile Web-App für Solana-Paper-Trading und regelbasierte Marktanalyse. Enthäl
 
 Die signierte APK steht im aktuellen GitHub-Release. Die App startet direkt im Live-Trading. Die Paper-Demo öffnet sich über den Tab **Paper**. Serverfunktionen stehen in der parallel veröffentlichten Web-Version mit laufendem Node.js-Backend zur Verfügung.
 
+## Windows
+
+`unfeal-trading-ai.exe` aus dem aktuellen GitHub-Release starten. Die EXE für Windows x64 enthält Node.js und öffnet Live-Trading im Standardbrowser. Der lokale Server läuft, solange das Konsolenfenster geöffnet ist. Die Daten der EXE liegen unter `%LOCALAPPDATA%\UNFEAL Trading AI`. Für ein Update das Konsolenfenster schließen und die neue EXE starten.
+
 ## Start
 
 ZIP entpacken und im Ordner mit Node.js 22+ `node lab-server.mjs` ausführen. Die App läuft dann unter http://127.0.0.1:8787. Setup für den Spot-Bot steht in SPOT-START.txt. Paper ist der Standardmodus. Mainnet wurde nicht live getestet.

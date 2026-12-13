@@ -6,6 +6,7 @@ Veröffentlichte Versionen von UNFEAL Trading AI, neueste zuerst.
 
 - Im Handelsplan kannst du dein SOL-Guthaben aus Phantom, den geplanten Einsatz und den Zielwert des Einsatzes eintragen. Die App speichert den Plan auf dem Gerät und übernimmt den Einsatz ins Swap-Formular.
 - Die App prüft den Verkaufsbetrag bei der Raydium-Vorschau und vor dem Öffnen von Phantom gegen den Einsatz. Den Swap bestätigst du in Phantom.
+- Für Windows x64 gibt es eine portable EXE mit eigener Node.js-Laufzeit. Sie öffnet dieselbe Live-Trading-Ansicht wie die Android-App im Standardbrowser.
 
 ## [v1.8.0](https://github.com/unfeal/Unfeal-Trade_AI/releases/tag/v1.8.0) · 2026-12-12
 

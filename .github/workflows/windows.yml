@@ -1,0 +1,53 @@
+name: Publish UNFEAL Trading AI for Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - 'app-release.mjs'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: unfeal-windows-release
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          architecture: x64
+      - name: Build and test the portable EXE
+        shell: pwsh
+        run: |
+          $runtime = (node --version).Trim()
+          $license = Join-Path $env:RUNNER_TEMP 'node-license.txt'
+          Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$runtime/LICENSE" -OutFile $license
+          ./windows/build.ps1 -NodeLicense $license
+          $test = Start-Process -FilePath (Join-Path $PWD 'unfeal-trading-ai.exe') -ArgumentList '--smoke-test' -WindowStyle Hidden -Wait -PassThru
+          if ($test.ExitCode -ne 0) { throw 'Windows startup test failed.' }
+      - name: Upload Windows EXE and update notes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = node --input-type=module -e "import {installedVersion} from './app-release.mjs'; console.log(installedVersion)"
+          $tag = "v$version"
+          for ($attempt = 0; $attempt -lt 30; $attempt++) {
+            gh release view $tag *> $null
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep -Seconds 10
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Release $tag is unavailable." }
+          $assets = gh release view $tag --json assets --jq '.assets[].name'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read release assets.' }
+          if ($assets -notcontains 'unfeal-trading-ai.exe') {
+            gh release upload $tag unfeal-trading-ai.exe
+            if ($LASTEXITCODE -ne 0) { throw 'Could not upload Windows EXE.' }
+          }
+          $notes = Join-Path $env:RUNNER_TEMP 'unfeal-windows-notes.md'
+          node .github/scripts/release-notes.mjs $tag | Set-Content -LiteralPath $notes -Encoding utf8NoBOM
+          if ($LASTEXITCODE -ne 0) { throw 'Could not generate release notes.' }
+          gh release edit $tag --notes-file $notes
